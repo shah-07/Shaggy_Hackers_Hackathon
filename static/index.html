@@ -4,14 +4,106 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Clause Guard — Contract Review Assistant</title>
-    <link rel="stylesheet" href="/css/tokens.css" />
-    <link rel="stylesheet" href="/css/neumorph.css" />
-    <link rel="stylesheet" href="/css/app.css" />
+    <meta
+      name="description"
+      content="Reviews a contract clause against a company-approved standard, assigns a risk level from deterministic rules, and shows the exact evidence."
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/neumorph.css" />
+    <link rel="stylesheet" href="css/app.css" />
   </head>
   <body>
-    <main class="boot">
-      <h1>Clause Guard</h1>
-      <p>Scaffold online. The review console lands in Phase 2.</p>
-    </main>
+    <header class="app-header raised">
+      <div class="brand">
+        <h1>Clause Guard</h1>
+        <span class="version" id="app-version">v1.0.0</span>
+      </div>
+
+      <!-- Permanent. There is no control to dismiss this. -->
+      <p class="disclaimer inset" role="note">
+        <span aria-hidden="true">⚠</span>
+        Assistant only · a human reviewer makes the final decision · every result
+        shows its evidence
+      </p>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="control icon-button"
+          id="toggle-metrics"
+          aria-pressed="false"
+          aria-controls="metrics-drawer"
+          title="Metrics"
+        >
+          <span aria-hidden="true">📊</span>
+          <span class="visually-hidden">Toggle metrics panel</span>
+        </button>
+        <button
+          type="button"
+          class="control icon-button"
+          id="toggle-logs"
+          aria-pressed="false"
+          aria-controls="log-drawer"
+          title="Trace log"
+        >
+          <span aria-hidden="true">⚙</span>
+          <span class="visually-hidden">Toggle trace log</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="metrics-drawer" class="drawer inset" hidden aria-label="Metrics"></section>
+    <section id="log-drawer" class="drawer inset" hidden aria-label="Trace log"></section>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <section class="panel raised">
+          <div class="field">
+            <label class="section-label" for="contract-select">Contract</label>
+            <select id="contract-select"></select>
+          </div>
+
+          <div style="margin-top: var(--space-5)">
+            <p class="section-label" id="category-label">Category</p>
+            <div
+              class="category-list"
+              id="category-list"
+              role="group"
+              aria-labelledby="category-label"
+            ></div>
+          </div>
+
+          <div class="field" style="margin-top: var(--space-5)">
+            <label class="section-label" for="query-input">Ask</label>
+            <textarea
+              id="query-input"
+              placeholder="e.g. What is the breach notification time in C-003?"
+            ></textarea>
+          </div>
+
+          <button type="button" class="control primary" id="review-button">
+            Review clause
+          </button>
+        </section>
+
+        <section class="panel raised">
+          <div style="display: flex; align-items: baseline; gap: 0.5rem">
+            <p class="section-label" style="margin: 0">History</p>
+            <span
+              class="storage-pill"
+              id="storage-mode"
+              data-mode="checking"
+              title="Where review actions are being saved"
+              >checking…</span
+            >
+          </div>
+          <ul class="history-list" id="history-list" style="margin-top: 0.75rem"></ul>
+        </section>
+      </aside>
+
+      <main class="result-stack" id="result-root" aria-live="polite"></main>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>

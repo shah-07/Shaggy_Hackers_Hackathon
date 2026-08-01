@@ -104,11 +104,23 @@ export function retrieve({ contract, category, query }, data) {
   const declared = scored.filter((row) => row.clause.category === category);
   const topScore = scored.length ? scored[0].score : 0;
 
+  /* The score floor answers one question: does any clause in this contract read
+     like a clause of this category? That has to be measured against the
+     category's own vocabulary, not the user's phrasing — a question naming the
+     contract ("the Freelance Development Agreement") shares common words with
+     every clause in it and would drag an absent category over the floor. */
+  const categoryTerms = buildQueryTerms("", category, synonyms, cfg.synonym_weight ?? 0.6);
+  const categoryScore = index.docs.reduce(
+    (best, doc) => Math.max(best, bm25(index, doc, categoryTerms)),
+    0,
+  );
+
   const signals = {
     declared_clause_present: declared.length > 0,
     top_score: topScore,
+    category_profile_score: Number(categoryScore.toFixed(4)),
     floor,
-    score_above_floor: topScore >= floor,
+    score_above_floor: categoryScore >= floor,
   };
   signals.agree_absent = !signals.declared_clause_present && !signals.score_above_floor;
   signals.conflict = !signals.declared_clause_present && signals.score_above_floor;

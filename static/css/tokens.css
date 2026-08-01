@@ -1,0 +1,55 @@
+/* Design tokens. Nothing here selects an element — values only. */
+
+:root {
+  /* Surface and shadow ---------------------------------------------------- */
+  --surface: #dfe4ea;
+  --surface-sunken: #d7dce3;
+  --shadow-dark: #b7bfc9;
+  --shadow-light: #ffffff;
+
+  /* Ink. Both pass WCAG AA against --surface (9.1:1 and 4.9:1). */
+  --ink: #2b3440;
+  --ink-muted: #5a6472;
+
+  /* Risk. Never the only signal — always paired with a word and a glyph. */
+  --risk-low: #1b6b3a;
+  --risk-medium: #9a5300;
+  --risk-high: #a32b2b;
+  --risk-nei: #45506b;
+
+  --focus: #1d4ed8;
+
+  /* Typography is semantic here, not decorative.
+     Serif = material quoted verbatim from a document.
+     Sans  = anything this system generated.
+     Both stacks start with the intended face and fall back to whatever the
+     machine already has: the app must work with no network (R7), so no
+     webfont is ever fetched. */
+  --font-quoted: "Source Serif 4", "Source Serif Pro", "Iowan Old Style",
+    "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas,
+    "Liberation Mono", monospace;
+
+  --text-xs: 0.72rem;
+  --text-sm: 0.82rem;
+  --text-base: 0.94rem;
+  --text-lg: 1.1rem;
+  --text-xl: 1.45rem;
+  --text-2xl: 2rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius-panel: 18px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+
+  --sidebar-width: 272px;
+  --transition: 160ms ease;
+}

@@ -1,7 +1,6 @@
 {
   "version": "1.0.0",
   "_comment": "Declarative policy. Adding a clause category is a JSON edit: add an entry under `categories` with its fact extractors and checks. No engine code changes.",
-
   "retrieval": {
     "k1": 1.5,
     "b": 0.75,
@@ -9,29 +8,45 @@
     "category_boost": 2.0,
     "floor": 2.0
   },
-
   "router": {
     "tie_break_margin": 0.15,
     "fuzzy_max_distance": 2,
     "min_fuzzy_token_length": 5
   },
-
   "severity": {
     "_comment": "Section 8.2 policy table. Tune here, not in code.",
     "shortfall": {
       "_comment": "Contract gives LESS than the standard requires. ratio = actual / required.",
       "bands": [
-        { "min": 1.0, "outcome": "PASS" },
-        { "min": 0.4, "outcome": "MEDIUM" },
-        { "min": 0.0, "outcome": "HIGH" }
+        {
+          "min": 1.0,
+          "outcome": "PASS"
+        },
+        {
+          "min": 0.4,
+          "outcome": "MEDIUM"
+        },
+        {
+          "min": 0.0,
+          "outcome": "HIGH"
+        }
       ]
     },
     "excess": {
       "_comment": "Contract demands MORE than the standard allows. ratio = actual / allowed.",
       "bands": [
-        { "max": 1.0, "outcome": "PASS" },
-        { "max": 1.5, "outcome": "MEDIUM" },
-        { "max": null, "outcome": "HIGH" }
+        {
+          "max": 1.0,
+          "outcome": "PASS"
+        },
+        {
+          "max": 1.5,
+          "outcome": "MEDIUM"
+        },
+        {
+          "max": null,
+          "outcome": "HIGH"
+        }
       ]
     },
     "rank": {
@@ -42,13 +57,24 @@
       "HIGH": 3
     }
   },
-
   "number_words": {
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
-    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
-    "twenty-four": 24, "twenty four": 24, "thirty": 30, "ninety": 90
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "twenty-four": 24,
+    "twenty four": 24,
+    "thirty": 30,
+    "ninety": 90
   },
-
   "categories": {
     "Payment": {
       "standard_id": "STD-PAY-01",
@@ -58,42 +84,78 @@
           "type": "int",
           "label": "payment window",
           "patterns": [
-            { "re": "within\\s+(\\d+)\\s+(?:calendar\\s+|business\\s+|working\\s+)?days?", "group": 1 }
+            {
+              "re": "within\\s+(\\d+)\\s+(?:calendar\\s+|business\\s+|working\\s+)?days?",
+              "group": 1
+            }
           ]
         },
         "payment_trigger": {
           "type": "enum",
           "label": "payment trigger",
           "patterns": [
-            { "re": "\\d+\\s*%[^.]*\\bbefore\\b[^.]*\\d+\\s*%\\s+after", "value": "milestone_split" },
-            { "re": "100\\s*%[^.]*\\bbefore\\b", "value": "before_work" },
-            { "re": "\\bbefore\\b[^.]*\\b(?:begins?|commences?|starts?)\\b", "value": "before_work" },
-            { "re": "receipt and acceptance|after accepting|after final acceptance|after acceptance", "value": "receipt_and_acceptance" },
-            { "re": "after\\s+(?:the\\s+)?invoice date", "value": "invoice_date" },
-            { "re": "after receipt\\b", "value": "receipt_only" }
+            {
+              "re": "\\d+\\s*%[^.]*\\bbefore\\b[^.]*\\d+\\s*%\\s+after",
+              "value": "milestone_split"
+            },
+            {
+              "re": "100\\s*%[^.]*\\bbefore\\b",
+              "value": "before_work"
+            },
+            {
+              "re": "\\bbefore\\b[^.]*\\b(?:begins?|commences?|starts?)\\b",
+              "value": "before_work"
+            },
+            {
+              "re": "receipt and acceptance|after accepting|after final acceptance|after acceptance",
+              "value": "receipt_and_acceptance"
+            },
+            {
+              "re": "after\\s+(?:the\\s+)?invoice date",
+              "value": "invoice_date"
+            },
+            {
+              "re": "after receipt\\b",
+              "value": "receipt_only"
+            }
           ]
         },
         "prepayment_pct": {
           "type": "int",
           "label": "prepayment",
           "patterns": [
-            { "re": "(\\d+)\\s*%\\s+of the (?:project |total )?fee[^.]*\\bbefore\\b", "group": 1 }
+            {
+              "re": "(\\d+)\\s*%\\s+of the (?:project |total )?fee[^.]*\\bbefore\\b",
+              "group": 1
+            }
           ]
         },
         "dispute_hold": {
           "type": "bool",
           "label": "right to hold disputed amounts",
           "patterns": [
-            { "re": "(?:may|can)\\s+(?:hold|withhold)[^.]*disput", "value": true },
-            { "re": "disputed amounts?[^.]*until", "value": true },
-            { "re": "(?:no|not)[^.]*right[^.]*withhold", "value": false }
+            {
+              "re": "(?:may|can)\\s+(?:hold|withhold)[^.]*disput",
+              "value": true
+            },
+            {
+              "re": "disputed amounts?[^.]*until",
+              "value": true
+            },
+            {
+              "re": "(?:no|not)[^.]*right[^.]*withhold",
+              "value": false
+            }
           ]
         },
         "late_fee_pct_month": {
           "type": "float",
           "label": "late fee",
           "patterns": [
-            { "re": "(\\d+(?:\\.\\d+)?)\\s*%\\s*(?:per month|monthly|a month)", "group": 1 }
+            {
+              "re": "(\\d+(?:\\.\\d+)?)\\s*%\\s*(?:per month|monthly|a month)",
+              "group": 1
+            }
           ]
         }
       },
@@ -109,22 +171,35 @@
           "missing_outcome": "NOT_ADDRESSED",
           "notes": [
             {
-              "when": { "fact": "payment_trigger", "equals": "invoice_date" },
+              "when": {
+                "fact": "payment_trigger",
+                "equals": "invoice_date"
+              },
               "text": "The clock starts at the invoice date. STD-PAY-01 starts it at receipt of a correct invoice and acceptance of the work."
             },
             {
-              "when": { "fact": "payment_trigger", "equals": "receipt_only" },
+              "when": {
+                "fact": "payment_trigger",
+                "equals": "receipt_only"
+              },
               "text": "The clock starts at receipt only. STD-PAY-01 also requires acceptance of the related work or service."
             },
             {
-              "when": { "fact": "payment_trigger", "equals": "before_work" },
+              "when": {
+                "fact": "payment_trigger",
+                "equals": "before_work"
+              },
               "text": "Payment falls due before the work or campaign begins, so no post-acceptance window applies."
             },
             {
-              "when": { "fact": "payment_trigger", "equals": "milestone_split" },
+              "when": {
+                "fact": "payment_trigger",
+                "equals": "milestone_split"
+              },
               "text": "Payment is split across milestones rather than tied to a single invoice window."
             }
-          ]
+          ],
+          "standard_quote": "within 30 calendar days after receiving a correct invoice and accepting the related work or service"
         },
         {
           "id": "PAY.C2",
@@ -134,9 +209,18 @@
           "unit": "%",
           "expected": "no payment required before the work is delivered and accepted",
           "bands": [
-            { "max": 0, "outcome": "PASS" },
-            { "max": 50, "outcome": "MEDIUM" },
-            { "max": null, "outcome": "HIGH" }
+            {
+              "max": 0,
+              "outcome": "PASS"
+            },
+            {
+              "max": 50,
+              "outcome": "MEDIUM"
+            },
+            {
+              "max": null,
+              "outcome": "HIGH"
+            }
           ],
           "missing_outcome": "NOT_ADDRESSED"
         },
@@ -148,7 +232,8 @@
           "expected_value": true,
           "expected": "the company may hold disputed amounts until the issue is resolved",
           "negated_outcome": "HIGH",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "The company may hold disputed amounts until the issue is resolved."
         },
         {
           "id": "PAY.C4",
@@ -158,14 +243,20 @@
           "unit": "% per month",
           "expected": "no more than 1% per month",
           "bands": [
-            { "max": 1, "outcome": "PASS" },
-            { "max": null, "outcome": "HIGH" }
+            {
+              "max": 1,
+              "outcome": "PASS"
+            },
+            {
+              "max": null,
+              "outcome": "HIGH"
+            }
           ],
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "Any late fee must not be more than 1% per month."
         }
       ]
     },
-
     "Termination": {
       "standard_id": "STD-TERM-01",
       "in_scope": true,
@@ -174,41 +265,74 @@
           "type": "int",
           "label": "convenience notice period",
           "patterns": [
-            { "re": "(?:for convenience|for any reason)[^.]*?by giving[^.]*?(\\d+)\\s+days", "group": 1 },
-            { "re": "(?:for convenience|for any reason)[^.]*?(\\d+)\\s+days", "group": 1 }
+            {
+              "re": "(?:for convenience|for any reason)[^.]*?by giving[^.]*?(\\d+)\\s+days",
+              "group": 1
+            },
+            {
+              "re": "(?:for convenience|for any reason)[^.]*?(\\d+)\\s+days",
+              "group": 1
+            }
           ]
         },
         "convenience_mutual": {
           "type": "bool",
           "label": "convenience right is mutual",
           "patterns": [
-            { "re": "customer may terminate only for", "value": false },
-            { "re": "either party may terminate[^.]*(?:for convenience|for any reason)", "value": true }
+            {
+              "re": "customer may terminate only for",
+              "value": false
+            },
+            {
+              "re": "either party may terminate[^.]*(?:for convenience|for any reason)",
+              "value": true
+            }
           ]
         },
         "customer_has_convenience_right": {
           "type": "bool",
           "label": "customer may exit for convenience",
           "patterns": [
-            { "re": "customer may terminate only for", "value": false },
-            { "re": "either party may terminate[^.]*(?:for convenience|for any reason)", "value": true },
-            { "re": "customer may terminate[^.]*for convenience", "value": true }
+            {
+              "re": "customer may terminate only for",
+              "value": false
+            },
+            {
+              "re": "either party may terminate[^.]*(?:for convenience|for any reason)",
+              "value": true
+            },
+            {
+              "re": "customer may terminate[^.]*for convenience",
+              "value": true
+            }
           ]
         },
         "cure_right_exists": {
           "type": "bool",
           "label": "right to fix a breach",
           "patterns": [
-            { "re": "does not have a right to (?:fix|cure|remedy)|no right to (?:fix|cure|remedy)", "value": false },
-            { "re": "remains unfixed for|right to (?:fix|cure|remedy)|opportunity to (?:fix|cure|remedy)|days to fix", "value": true }
+            {
+              "re": "does not have a right to (?:fix|cure|remedy)|no right to (?:fix|cure|remedy)",
+              "value": false
+            },
+            {
+              "re": "remains unfixed for|right to (?:fix|cure|remedy)|opportunity to (?:fix|cure|remedy)|days to fix",
+              "value": true
+            }
           ]
         },
         "breach_cure_days": {
           "type": "int",
           "label": "cure period",
           "patterns": [
-            { "re": "(?:breach|unfixed|remedy|cure)[^.]*?(\\d+)\\s+(?:business\\s+|calendar\\s+|working\\s+)?days", "group": 1 },
-            { "re": "(\\d+)\\s+(?:business\\s+|calendar\\s+|working\\s+)?days\\s+to (?:fix|cure|remedy)", "group": 1 }
+            {
+              "re": "(?:breach|unfixed|remedy|cure)[^.]*?(\\d+)\\s+(?:business\\s+|calendar\\s+|working\\s+)?days",
+              "group": 1
+            },
+            {
+              "re": "(\\d+)\\s+(?:business\\s+|calendar\\s+|working\\s+)?days\\s+to (?:fix|cure|remedy)",
+              "group": 1
+            }
           ]
         }
       },
@@ -222,7 +346,8 @@
           "expected": "either party may end the agreement for convenience",
           "negated_outcome": "HIGH",
           "missing_outcome": "HIGH",
-          "missing_explanation": "The termination clause does not give the Customer a right to end the agreement for convenience, which STD-TERM-01 requires for either party."
+          "missing_explanation": "The termination clause does not give the Customer a right to end the agreement for convenience, which STD-TERM-01 requires for either party.",
+          "standard_quote": "Either party should be able to end the agreement for convenience"
         },
         {
           "id": "TERM.C2a",
@@ -233,7 +358,11 @@
           "unit": "days",
           "expected": "no more than 30 days' written notice",
           "missing_outcome": "NOT_ADDRESSED",
-          "applies_if": { "fact": "customer_has_convenience_right", "not_equals": false }
+          "applies_if": {
+            "fact": "customer_has_convenience_right",
+            "not_equals": false
+          },
+          "standard_quote": "by giving 30 days' written notice"
         },
         {
           "id": "TERM.C2b",
@@ -243,7 +372,8 @@
           "required": 30,
           "unit": "days",
           "expected": "at least 30 days' written notice",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "by giving 30 days' written notice"
         },
         {
           "id": "TERM.C3",
@@ -256,7 +386,8 @@
           "required": 10,
           "unit": "business days",
           "expected": "at least 10 business days to fix the problem",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "the party in breach should receive 10 business days to fix the problem before termination"
         },
         {
           "id": "TERM.C4",
@@ -267,11 +398,11 @@
           "expected": "both parties hold the same exit rights",
           "negated_outcome": "HIGH",
           "missing_outcome": "NOT_ADDRESSED",
-          "negated_explanation": "The exit rights are materially asymmetric: one party may leave for any reason while the other may leave only for breach."
+          "negated_explanation": "The exit rights are materially asymmetric: one party may leave for any reason while the other may leave only for breach.",
+          "standard_quote": "Either party should be able to end the agreement for convenience"
         }
       ]
     },
-
     "Data Protection": {
       "standard_id": "STD-DP-01",
       "in_scope": true,
@@ -281,47 +412,80 @@
           "type": "bool",
           "label": "purpose limitation",
           "patterns": [
-            { "re": "any other internal business purpose|for any (?:other )?purpose|other internal business", "value": false },
-            { "re": "only for the agreed purpose|used only for|only for the purposes? of", "value": true }
+            {
+              "re": "any other internal business purpose|for any (?:other )?purpose|other internal business",
+              "value": false
+            },
+            {
+              "re": "only for the agreed purpose|used only for|only for the purposes? of",
+              "value": true
+            }
           ]
         },
         "encryption_transit": {
           "type": "bool",
           "label": "encryption in transit",
           "patterns": [
-            { "re": "(?:in transit|being sent|transmission)[^.]*not required", "value": false },
-            { "re": "encrypt[^.]*(?:while (?:it is )?being sent|in transit|over public networks)", "value": true }
+            {
+              "re": "(?:in transit|being sent|transmission)[^.]*not required",
+              "value": false
+            },
+            {
+              "re": "encrypt[^.]*(?:while (?:it is )?being sent|in transit|over public networks)",
+              "value": true
+            }
           ]
         },
         "encryption_rest": {
           "type": "enum",
           "label": "encryption at rest",
           "patterns": [
-            { "re": "(?:encryption of stored data|storage encryption|encryption at rest)[^.]*not required", "value": "explicitly_excluded" },
-            { "re": "(?:stored data|data at rest)[^.]*(?:not required|is not encrypted)", "value": "explicitly_excluded" },
-            { "re": "encrypt[^.]*while being stored|encrypt[^.]*at rest|stored data (?:must|will) be encrypted", "value": "yes" }
+            {
+              "re": "(?:encryption of stored data|storage encryption|encryption at rest)[^.]*not required",
+              "value": "explicitly_excluded"
+            },
+            {
+              "re": "(?:stored data|data at rest)[^.]*(?:not required|is not encrypted)",
+              "value": "explicitly_excluded"
+            },
+            {
+              "re": "encrypt[^.]*while being stored|encrypt[^.]*at rest|stored data (?:must|will) be encrypted",
+              "value": "yes"
+            }
           ]
         },
         "breach_notice_hours": {
           "type": "int",
           "label": "breach notification window",
           "patterns": [
-            { "re": "within\\s+(\\d+)\\s+hours", "group": 1 }
+            {
+              "re": "within\\s+(\\d+)\\s+hours",
+              "group": 1
+            }
           ]
         },
         "subprocessor_prior_approval": {
           "type": "bool",
           "label": "subprocessor prior approval",
           "patterns": [
-            { "re": "without prior approval|without the customer'?s? (?:prior )?approval", "value": false },
-            { "re": "subprocessors?[^.]*(?:require|need|must have)[^.]*approval|prior approval[^.]*required", "value": true }
+            {
+              "re": "without prior approval|without the customer'?s? (?:prior )?approval",
+              "value": false
+            },
+            {
+              "re": "subprocessors?[^.]*(?:require|need|must have)[^.]*approval|prior approval[^.]*required",
+              "value": true
+            }
           ]
         },
         "deletion_days": {
           "type": "int",
           "label": "deletion window",
           "patterns": [
-            { "re": "(?:delete|deleted|return|returned)[^.]*?within\\s+(\\d+)\\s+days", "group": 1 }
+            {
+              "re": "(?:delete|deleted|return|returned)[^.]*?within\\s+(\\d+)\\s+days",
+              "group": 1
+            }
           ]
         }
       },
@@ -335,7 +499,8 @@
           "expected": "personal data used only for the agreed purpose and only when necessary",
           "negated_outcome": "HIGH",
           "missing_outcome": "NOT_ADDRESSED",
-          "negated_explanation": "The clause permits use for any other internal business purpose. STD-DP-01 limits use to the agreed purpose."
+          "negated_explanation": "The clause permits use for any other internal business purpose. STD-DP-01 limits use to the agreed purpose.",
+          "standard_quote": "used only for the agreed purpose and only when necessary"
         },
         {
           "id": "DP.C2",
@@ -345,7 +510,8 @@
           "expected_value": true,
           "expected": "data encrypted while being sent",
           "negated_outcome": "HIGH",
-          "missing_outcome": "HIGH"
+          "missing_outcome": "HIGH",
+          "standard_quote": "encrypted while being sent"
         },
         {
           "id": "DP.C3",
@@ -362,7 +528,8 @@
           "value_explanations": {
             "explicitly_excluded": "The clause states that encryption of stored data is not required. STD-DP-01 requires data to be encrypted while being stored."
           },
-          "missing_explanation": "The clause does not state whether stored data is encrypted. STD-DP-01 requires it."
+          "missing_explanation": "The clause does not state whether stored data is encrypted. STD-DP-01 requires it.",
+          "standard_quote": "while being stored"
         },
         {
           "id": "DP.C4",
@@ -372,7 +539,8 @@
           "allowed": 48,
           "unit": "hours",
           "expected": "notification within 48 hours of a confirmed breach",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "within 48 hours"
         },
         {
           "id": "DP.C5",
@@ -382,7 +550,8 @@
           "expected_value": true,
           "expected": "new subprocessors need prior approval",
           "negated_outcome": "HIGH",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "New subprocessors need prior approval."
         },
         {
           "id": "DP.C6",
@@ -392,11 +561,11 @@
           "allowed": 30,
           "unit": "days",
           "expected": "data deleted or returned within 30 days after the service ends",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "deleted or returned within 30 days after the service ends"
         }
       ]
     },
-
     "Confidentiality": {
       "standard_id": "STD-CONF-01",
       "in_scope": true,
@@ -405,30 +574,48 @@
           "type": "bool",
           "label": "mutual obligation",
           "patterns": [
-            { "re": "has no confidentiality duty|no confidentiality (?:duty|obligation)", "value": false },
-            { "re": "both parties must protect|each party must protect|mutual", "value": true }
+            {
+              "re": "has no confidentiality duty|no confidentiality (?:duty|obligation)",
+              "value": false
+            },
+            {
+              "re": "both parties must protect|each party must protect|mutual",
+              "value": true
+            }
           ]
         },
         "duration_years": {
           "type": "number",
           "label": "duration",
           "patterns": [
-            { "re": "for (?:at least )?([a-z]+|\\d+)\\s+years?", "group": 1 },
-            { "re": "continues? for ([a-z]+|\\d+)\\s+years?", "group": 1 }
+            {
+              "re": "for (?:at least )?([a-z]+|\\d+)\\s+years?",
+              "group": 1
+            },
+            {
+              "re": "continues? for ([a-z]+|\\d+)\\s+years?",
+              "group": 1
+            }
           ]
         },
         "exclusions_present": {
           "type": "bool",
           "label": "standard exclusions",
           "patterns": [
-            { "re": "(?:is|are) excluded|excludes|does not (?:include|apply to) public", "value": true }
+            {
+              "re": "(?:is|are) excluded|excludes|does not (?:include|apply to) public",
+              "value": true
+            }
           ]
         },
         "trade_secret_perpetual": {
           "type": "bool",
           "label": "trade-secret survival",
           "patterns": [
-            { "re": "trade secrets? remain|trade secrets?[^.]*(?:perpetual|for as long as|while they are)", "value": true }
+            {
+              "re": "trade secrets? remain|trade secrets?[^.]*(?:perpetual|for as long as|while they are)",
+              "value": true
+            }
           ]
         }
       },
@@ -442,7 +629,8 @@
           "expected": "both parties protect each other's confidential information",
           "negated_outcome": "HIGH",
           "missing_outcome": "NOT_ADDRESSED",
-          "negated_explanation": "The obligation runs one way only. STD-CONF-01 requires both parties to protect each other's confidential information."
+          "negated_explanation": "The obligation runs one way only. STD-CONF-01 requires both parties to protect each other's confidential information.",
+          "standard_quote": "Both parties must protect each other's confidential information"
         },
         {
           "id": "CONF.C2",
@@ -453,7 +641,8 @@
           "required_label": "three years",
           "unit": "years",
           "expected": "at least three years after the agreement ends",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "at least three years after the agreement ends"
         },
         {
           "id": "CONF.C3",
@@ -463,7 +652,8 @@
           "expected_value": true,
           "expected": "public, already known, and independently developed information excluded",
           "negated_outcome": "NOT_ADDRESSED",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "Public information, information already known, and independently developed information are excluded."
         },
         {
           "id": "CONF.C4",
@@ -473,25 +663,23 @@
           "expected_value": true,
           "expected": "trade secrets protected while they remain trade secrets",
           "negated_outcome": "NOT_ADDRESSED",
-          "missing_outcome": "NOT_ADDRESSED"
+          "missing_outcome": "NOT_ADDRESSED",
+          "standard_quote": "Trade secrets remain protected while they are legally considered trade secrets."
         }
       ]
     },
-
     "Automatic Renewal": {
       "standard_id": "STD-REN-01",
       "in_scope": false,
       "facts": {},
       "checks": []
     },
-
     "Intellectual Property": {
       "standard_id": "STD-IP-01",
       "in_scope": false,
       "facts": {},
       "checks": []
     },
-
     "Limitation of Liability": {
       "standard_id": "STD-LIAB-01",
       "in_scope": false,
@@ -499,7 +687,6 @@
       "checks": []
     }
   },
-
   "messages": {
     "category_not_supported": "This prototype scores four clause categories: Payment, Termination, Data Protection, and Confidentiality. The clause and the approved standard are shown below for reference. No risk assessment is produced.",
     "not_enough_information": "The {category} clause is not present in this contract excerpt, so no comparison can be made.",

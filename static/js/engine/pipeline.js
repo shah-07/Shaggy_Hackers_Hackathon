@@ -67,7 +67,37 @@ function standardBlock(standards, standardId) {
     text: standard.text,
     category: standard.category,
     in_scope: standard.in_scope,
+    highlight_spans: [],
   };
+}
+
+/**
+ * Locate, inside the standard, the requirement each driving check measured
+ * against. The quotes live in rules.json and are verbatim substrings of the
+ * standard, so this only ever highlights text the standard actually contains.
+ */
+function standardSpans(standard, checks, categoryRules, focusIds) {
+  if (!standard) return [];
+  const byId = new Map((categoryRules.checks || []).map((c) => [c.id, c]));
+  const spans = [];
+
+  for (const row of checks) {
+    const wanted = focusIds.has(row.id);
+    if (!wanted) continue;
+    const quote = byId.get(row.id)?.standard_quote;
+    if (!quote) continue;
+    const at = standard.text.indexOf(quote);
+    if (at >= 0) spans.push([at, at + quote.length]);
+  }
+
+  spans.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const span of spans) {
+    const last = merged[merged.length - 1];
+    if (last && span[0] <= last[1]) last[1] = Math.max(last[1], span[1]);
+    else merged.push(span);
+  }
+  return merged;
 }
 
 function evidenceBlock(matches, meta) {
@@ -259,6 +289,23 @@ export function assess(input, data, options = {}) {
       verdict.risk_level,
       categoryRules.standard_id,
       rules,
+    );
+  }
+
+  // Highlight the requirement behind every check that moved the risk level,
+  // plus whatever the user actually asked about.
+  const focusIds = new Set(
+    checks
+      .filter((c) => c.outcome === "MEDIUM" || c.outcome === "HIGH")
+      .map((c) => c.id),
+  );
+  if (routing.sub_aspect) focusIds.add(routing.sub_aspect);
+  if (result.standard) {
+    result.standard.highlight_spans = standardSpans(
+      result.standard,
+      checks,
+      categoryRules,
+      focusIds,
     );
   }
 
