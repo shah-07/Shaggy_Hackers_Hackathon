@@ -63,6 +63,27 @@ def test_disclaimer_is_permanent():
         assert "disclaimer" not in path.read_text(encoding="utf-8")
 
 
+def test_every_screen_that_shows_a_risk_level_shows_the_review_state():
+    """R5: a risk level never renders without 'Human Review: Required'.
+
+    Two screens display a risk level — the verdict card and the all-category
+    summary — so both must carry the review state.
+    """
+    review = (STATIC / "js" / "ui" / "review.js").read_text(encoding="utf-8")
+
+    assert "Human review: REQUIRED" in review, "the verdict path lost its review state"
+
+    summary = review[review.index("export function renderSummary") :]
+    assert "Human review: REQUIRED" in summary, (
+        "the all-category summary shows risk levels with no review state"
+    )
+    assert "reviewStateFor" in summary
+
+    # And the summary is actually given the store's state by the caller.
+    main = (STATIC / "js" / "main.js").read_text(encoding="utf-8")
+    assert "reviewStateFor" in main
+
+
 def test_no_network_calls_outside_the_same_origin():
     """R7: the default path reaches nothing but its own origin."""
     for path in UI_SOURCES:

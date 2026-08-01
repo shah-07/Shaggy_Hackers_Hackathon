@@ -245,6 +245,10 @@ function render() {
     root.append(
       renderSummary(state.summary, {
         onSelect: (category) => runAssessment({ category }),
+        reviewStateFor: (traceId) => {
+          const entries = store.forTrace(traceId);
+          return entries.length ? entries[entries.length - 1].action : null;
+        },
       }),
     );
     return;

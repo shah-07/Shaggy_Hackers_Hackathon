@@ -113,12 +113,13 @@ export function renderHistory(items, { onSelect, onDelete }) {
  * When the question did not name a category, every supported one is reviewed
  * and the results are offered as a list rather than picked between silently.
  */
-export function renderSummary(results, { onSelect }) {
+export function renderSummary(results, { onSelect, reviewStateFor = () => null }) {
   const glyph = { LOW: "✓", MEDIUM: "▲", HIGH: "✖", NOT_ENOUGH_INFORMATION: "?" };
   const contract = results[0];
 
   const rows = results.map((result) => {
     const level = result.risk_level || "NOT_ENOUGH_INFORMATION";
+    const reviewed = reviewStateFor(result.trace_id);
     return el("li", [
       el(
         "button",
@@ -145,6 +146,11 @@ export function renderSummary(results, { onSelect }) {
                 ? result.reason
                 : result.message || "",
           }),
+          // R5: a risk level is never shown without its review state.
+          el("span", {
+            class: "summary-review",
+            text: reviewed ? `Reviewed · ${reviewed}` : "Human review: REQUIRED",
+          }),
         ],
       ),
     ]);
@@ -158,7 +164,7 @@ export function renderSummary(results, { onSelect }) {
     ]),
     el("p", {
       class: "notice",
-      text: "No category was named in the question, so every supported category was reviewed. Open one for its evidence and checks.",
+      text: "No category was named in the question, so every supported category was reviewed. Open one for its evidence and checks. Human review is required on each of them.",
     }),
     el("ul", { class: "check-list" }, rows),
     contract.dataset_note
