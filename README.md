@@ -52,10 +52,10 @@ the benchmark, not the app.
 |---|---|
 | **Upload a contract** (.txt, .md or .json) | Clauses are split on their headings and categorised in the browser, then reviewed like any other |
 | Ask nothing, just press **Check Contract** | Every supported category is reviewed and listed — no category is picked for you |
-| Click the C-001 chip, ask *"when do we have to pay?"* | The core loop: MEDIUM, with the differing phrase underlined on both sides |
-| Ask *"What is the breach notification time in the CloudMinds addendum?"* | Routes to C-003, Data Protection, and leads with check DP.C4 — nothing selected by hand |
-| Ask *"How much notice to end the Freelance Development Agreement?"* | C-007 has no termination clause. Not Enough Information, and not one number in the response |
-| C-001 · Automatic Renewal | Out of scope: shows the clause and the standard, refuses to score them |
+| Drop `samples/c-001-…txt`, ask *"when do we have to pay?"* | The core loop: MEDIUM, with the differing phrase underlined on both sides |
+| Drop `samples/c-003-…txt`, ask *"what is the breach notification time?"* | Routes to Data Protection and leads with check DP.C4 — nothing selected by hand |
+| Drop `samples/c-007-…txt`, ask about ending the agreement | It has no termination clause. Not Enough Information, and not one number in the response |
+| Ask the C-001 sample about automatic renewal | Out of scope: shows the clause and the standard, refuses to score them |
 | Stop the backend, then review something | Keeps working; the action queues locally and the interface says so |
 | **×** on a history row, or **Clear** | Removes that review, or the whole history, from SQLite and localStorage |
 
@@ -260,6 +260,7 @@ with no `.env` file at all.
 
 ```
 ├── SPEC.md                     the specification this was built to
+├── samples/                    the eight provided contracts, as drag-in files
 ├── static/
 │   ├── js/engine/              router · retriever · extractor · rules · pipeline
 │   ├── js/ui/                  verdict · evidence · review · metrics · log drawer
@@ -283,6 +284,11 @@ with no `.env` file at all.
 ## Dataset
 
 Provided by the organisers. All standards belong to Northstar Solutions Ltd.:
-eight contract excerpts (`C-001`–`C-008`) and seven clause standards. No real
+eight contract excerpts (`C-001`–`C-008`) and seven clause standards.
+
+**The app itself ships with no contracts.** It starts empty and reviews only
+what you upload or paste. The provided excerpts live in `samples/` as plain
+text to drag in, and in `static/data/contracts.json` as the fixture the golden
+matrix and the benchmark run against. No real
 confidential information is included. The corpus in `static/data/` is verified
 byte-for-byte against Appendix A of `SPEC.md` on every CI run.

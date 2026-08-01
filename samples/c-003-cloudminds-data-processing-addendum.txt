@@ -1,0 +1,16 @@
+CloudMinds Data Processing Addendum
+
+Use of Data
+CloudMinds may use personal data for providing the service and for any other internal business purpose.
+
+Security
+CloudMinds will encrypt personal data while it is being sent over public networks. Encryption of stored data is not required.
+
+Breach Notice
+CloudMinds will notify the Customer of a confirmed personal data breach within 72 hours after confirmation.
+
+Subprocessors
+CloudMinds may appoint new subprocessors without prior approval. An updated list will be published on its website.
+
+Data Return and Deletion
+CloudMinds will delete or return personal data within 90 days after the service ends.

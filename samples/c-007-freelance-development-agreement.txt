@@ -1,0 +1,13 @@
+Freelance Development Agreement
+
+Payment
+The Customer will pay 50% of the total fee before work begins and 50% after final acceptance.
+
+Confidentiality
+Both parties must protect confidential information for one year after the Agreement ends.
+
+Intellectual Property
+After full payment, the Customer owns all custom deliverables. The Developer keeps ownership of tools created before this Agreement and gives the Customer a permanent licence to use those tools within the deliverables.
+
+Limitation of Liability
+The Developer's total liability is limited to the fees paid during the previous 12 months.

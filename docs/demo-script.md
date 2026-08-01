@@ -5,7 +5,8 @@ it refuses to make things up, then show what happens when the infrastructure
 fails.
 
 **Before you start:** `docker compose up -d`, open `http://localhost:8000`,
-have a second terminal ready.
+have a second terminal ready, and have `samples/` open in a file manager — the
+app starts empty, so every beat begins by dropping a file on it.
 
 ---
 
@@ -21,8 +22,8 @@ Point at the header strip. Do not linger.
 
 ## 0:20 — The core loop (60 s)
 
-Click the **C-001 · BrightDesk** chip, type *"when do we have to pay?"*, press
-**Check Contract**.
+Drop `samples/c-001-brightdesk-saas-subscription-agreement.txt` on the panel,
+type *"when do we have to pay?"*, press **Check Contract**.
 
 > "Medium risk. Fifteen days to pay, against the thirty in STD-PAY-01 — half
 > the approved window. Note I never picked a category — that came out of the
@@ -46,10 +47,11 @@ Open the **Findings** tab.
 
 ## 1:20 — It understands the question (60 s)
 
-Type into **Question**:
+Drop `samples/c-003-cloudminds-data-processing-addendum.txt`, then type into
+**Question**:
 
 ```
-What is the breach notification time in the CloudMinds addendum?
+What is the breach notification time?
 ```
 
 > "Nothing selected by hand. It resolved *CloudMinds* to C-003, routed to Data
@@ -71,10 +73,10 @@ Switch to the **Evidence** tab, then open **Why this clause?**
 
 ## 2:20 — It refuses to guess (90 s) ← *the important minute*
 
-Type:
+Drop `samples/c-007-freelance-development-agreement.txt`, then ask:
 
 ```
-How much notice is needed to end the Freelance Development Agreement?
+How much notice is needed to end this agreement?
 ```
 
 > "C-007 has no termination clause. So: **Not Enough Information.** No risk
@@ -89,7 +91,7 @@ Then:
 > either a fact the extractor pulled out of the clause — with its character
 > span — or a threshold published in `rules.json`."
 
-Now ask *"what are the automatic renewal terms in C-001?"*.
+Re-drop the C-001 sample and ask *"what are the automatic renewal terms?"*.
 
 > "Out of scope. It shows the clause and the standard for reference and
 > declines to score them. It does not invent a risk level for a category it
@@ -97,10 +99,10 @@ Now ask *"what are the automatic renewal terms in C-001?"*.
 
 ---
 
-## 3:30 — Your own contract, not just ours (40 s)
+## 3:30 — Any contract, not a fixed list (40 s)
 
-Drag a contract onto the dropzone (or paste text into the box) and press
-**Check Contract** with the question empty.
+Drag a contract the system has never seen onto the dropzone (or paste text into
+the box) and press **Check Contract** with the question empty.
 
 > "Never seen this document. It split it into clauses on their headings,
 > categorised each one here in the browser — the same deterministic scorer that

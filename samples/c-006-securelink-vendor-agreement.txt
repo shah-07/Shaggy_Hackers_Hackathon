@@ -1,0 +1,13 @@
+SecureLink Vendor Agreement
+
+Payment
+The Customer will pay undisputed invoices within 30 calendar days after accepting the delivered work.
+
+Termination for Breach
+Either party may terminate the Agreement immediately after any breach. The party in breach does not have a right to fix the breach.
+
+Data Protection
+Personal data must be encrypted while being sent and while being stored. Confirmed breaches must be reported within 24 hours. New subprocessors require the Customer's written approval. Data must be deleted or returned within 30 days after termination.
+
+Limitation of Liability
+For ordinary claims, each party's total liability is limited to the fees paid during the previous 12 months. The limit does not apply to fraud, gross negligence, confidentiality breaches, data protection breaches, or intellectual property infringement.

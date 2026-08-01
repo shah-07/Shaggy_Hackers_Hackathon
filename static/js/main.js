@@ -1,7 +1,7 @@
 /**
  * Bootstrap and wiring.
  *
- * Loads the reference corpus, accepts uploaded or pasted contracts, drives the
+ * Loads the standards and policy, accepts uploaded or pasted contracts, drives the
  * engine on demand, and renders whichever result shape came back. The risk
  * level and its evidence are produced in the same pass, so one can never exist
  * without the other.
@@ -37,7 +37,6 @@ const dom = {
   pasteInput: document.getElementById("paste-input"),
   queryInput: document.getElementById("query-input"),
   reviewButton: document.getElementById("review-button"),
-  sampleRow: document.getElementById("sample-row"),
   resultRoot: document.getElementById("result-root"),
   historyList: document.getElementById("history-list"),
   historyClear: document.getElementById("history-clear"),
@@ -67,7 +66,9 @@ const store = new SessionStore();
 const rephraser = new RephraseClient({ telemetry });
 
 async function loadData() {
-  const names = ["contracts", "standards", "rules", "synonyms"];
+  // The bundled contracts.json is test and benchmark data. The product starts
+  // empty: a contract exists here only because someone uploaded or pasted it.
+  const names = ["standards", "rules", "synonyms"];
   const loaded = await Promise.all(
     names.map((name) =>
       fetch(`data/${name}.json`).then((r) => {
@@ -76,7 +77,9 @@ async function loadData() {
       }),
     ),
   );
-  return Object.fromEntries(names.map((name, i) => [name, loaded[i]]));
+  const data = Object.fromEntries(names.map((name, i) => [name, loaded[i]]));
+  data.contracts = {};
+  return data;
 }
 
 // --- Contracts ---------------------------------------------------------------
@@ -139,29 +142,6 @@ function reportUpload(added, problems) {
       ? `${added[0].clauses.length} clause${added[0].clauses.length === 1 ? "" : "s"} detected. Categories were worked out here in the browser.`
       : dom.uploadHint.textContent;
   dom.uploadHint.classList.toggle("hint-problem", problems.length > 0);
-  renderSamples();
-}
-
-function renderSamples() {
-  clear(dom.sampleRow);
-  for (const contract of Object.values(state.data.contracts)) {
-    const label = contract.uploaded
-      ? contract.title.slice(0, 22)
-      : `${contract.id} · ${contract.title.split(" ")[0]}`;
-    dom.sampleRow.append(
-      el("button", {
-        type: "button",
-        class: "control chip",
-        text: label,
-        title: contract.title,
-        "aria-pressed": String(contract.id === state.contractId),
-        onClick: () => {
-          state.contractId = contract.id;
-          runAssessment();
-        },
-      }),
-    );
-  }
 }
 
 // --- Rendering ---------------------------------------------------------------
@@ -279,7 +259,6 @@ function render() {
   const root = clear(dom.resultRoot);
   renderStorageMode();
   renderHistoryList();
-  renderSamples();
   renderDrawers();
 
   if (state.summary) {
@@ -302,7 +281,7 @@ function render() {
         el("p", { class: "section-label", text: "Ready" }),
         el("p", {
           class: "notice",
-          text: "Upload or paste a contract, or pick one of the provided ones, then press Check Contract. The clause category is worked out from your question. Every result shows the exact clause, the approved standard it was compared against, and the checks that produced the risk level.",
+          text: "Drop a contract file on the panel, or paste its text, then press Check Contract. The clause category is worked out from your question. Every result shows the exact clause, the approved standard it was compared against, and the checks that produced the risk level.",
         }),
       ]),
     );
@@ -376,7 +355,12 @@ function runAssessment({ category = null, fromSummary = false } = {}) {
     const first = Object.keys(state.data.contracts)[0];
     state.contractId = first || null;
   }
-  if (!state.contractId) return null;
+  if (!state.contractId) {
+    state.result = null;
+    state.summary = null;
+    render();
+    return null;
+  }
 
   const query = dom.queryInput.value.trim();
   state.rewritten = null;
@@ -513,8 +497,8 @@ async function boot() {
   }
 
   Object.assign(state.data.contracts, readStoredUploads());
-  const uploaded = Object.values(state.data.contracts).find((c) => c.uploaded);
-  state.contractId = uploaded ? uploaded.id : Object.keys(state.data.contracts)[0];
+  const uploaded = Object.values(state.data.contracts)[0];
+  state.contractId = uploaded ? uploaded.id : null;
 
   wire();
   render();
