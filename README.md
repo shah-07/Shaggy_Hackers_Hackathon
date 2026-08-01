@@ -51,9 +51,9 @@ the benchmark, not the app.
 | Do this | Because |
 |---|---|
 | **Upload a contract** (.txt, .md or .json) | Clauses are split on their headings and categorised in the browser, then reviewed like any other |
-| Ask nothing, just click **Review** | Every supported category is reviewed and listed — no category is picked for you |
-| Pick C-001, ask *"when do we have to pay?"* | The core loop: MEDIUM, with the differing phrase underlined on both sides |
-| Ask *"What is the breach notification time in the CloudMinds addendum?"* | Routes to C-003, Data Protection, and leads with check DP.C4 — no dropdown touched |
+| Ask nothing, just press **Check Contract** | Every supported category is reviewed and listed — no category is picked for you |
+| Click the C-001 chip, ask *"when do we have to pay?"* | The core loop: MEDIUM, with the differing phrase underlined on both sides |
+| Ask *"What is the breach notification time in the CloudMinds addendum?"* | Routes to C-003, Data Protection, and leads with check DP.C4 — nothing selected by hand |
 | Ask *"How much notice to end the Freelance Development Agreement?"* | C-007 has no termination clause. Not Enough Information, and not one number in the response |
 | C-001 · Automatic Renewal | Out of scope: shows the clause and the standard, refuses to score them |
 | Stop the backend, then review something | Keeps working; the action queues locally and the interface says so |

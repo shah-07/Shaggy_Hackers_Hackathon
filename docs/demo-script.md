@@ -11,7 +11,7 @@ have a second terminal ready.
 
 ## 0:00 — What this is (20 s)
 
-> "Clause Guard reads one clause of a contract, compares it against the
+> "Contract Reader reads one clause of a contract, compares it against the
 > company-approved standard, and gives a risk level with the evidence for it. A
 > human makes the final call — that banner never goes away."
 
@@ -21,10 +21,12 @@ Point at the header strip. Do not linger.
 
 ## 0:20 — The core loop (60 s)
 
-Contract **C-001 · BrightDesk**, category **Payment**. Click **Review clause**.
+Click the **C-001 · BrightDesk** chip, type *"when do we have to pay?"*, press
+**Check Contract**.
 
 > "Medium risk. Fifteen days to pay, against the thirty in STD-PAY-01 — half
-> the approved window."
+> the approved window. Note I never picked a category — that came out of the
+> question."
 
 Now point at the two panels side by side.
 
@@ -34,7 +36,7 @@ Now point at the two panels side by side.
 > anything in sans is something the machine wrote.** You can tell at a glance
 > what was said versus what was concluded."
 
-Scroll to the checks.
+Open the **Findings** tab.
 
 > "Four checks. One scored medium, three say *not addressed* — the clause is
 > silent on prepayment, dispute rights and late fees. Not addressed never
@@ -42,15 +44,15 @@ Scroll to the checks.
 
 ---
 
-## 1:20 — It understands the question, not just the dropdown (60 s)
+## 1:20 — It understands the question (60 s)
 
-Type into **Ask**:
+Type into **Question**:
 
 ```
 What is the breach notification time in the CloudMinds addendum?
 ```
 
-> "No dropdown touched. It resolved *CloudMinds* to C-003, routed to Data
+> "Nothing selected by hand. It resolved *CloudMinds* to C-003, routed to Data
 > Protection, and — this bit matters — recognised that *breach notification
 > time* is specifically check DP.C4, so the answer leads with that check."
 
@@ -61,7 +63,7 @@ Point at the sub-aspect card, then at the six evidence slabs.
 > hours against forty-eight is medium. The clause as a whole is high, because
 > storage encryption is explicitly excluded and deletion runs to ninety days."
 
-Open **Why this clause?**
+Switch to the **Evidence** tab, then open **Why this clause?**
 
 > "Retrieval score, rank, and the category prior — shown, not asserted."
 
@@ -87,7 +89,7 @@ Then:
 > either a fact the extractor pulled out of the clause — with its character
 > span — or a threshold published in `rules.json`."
 
-Now switch category to **Automatic Renewal** on C-001 (or ask about it).
+Now ask *"what are the automatic renewal terms in C-001?"*.
 
 > "Out of scope. It shows the clause and the standard for reference and
 > declines to score them. It does not invent a risk level for a category it
@@ -95,7 +97,24 @@ Now switch category to **Automatic Renewal** on C-001 (or ask about it).
 
 ---
 
-## 3:50 — Where the risk level comes from (45 s)
+## 3:30 — Your own contract, not just ours (40 s)
+
+Drag a contract onto the dropzone (or paste text into the box) and press
+**Check Contract** with the question empty.
+
+> "Never seen this document. It split it into clauses on their headings,
+> categorised each one here in the browser — the same deterministic scorer that
+> reads the questions, no model — and because I asked nothing, it reviewed every
+> supported category rather than guessing which one I meant. Anything it could
+> not categorise it says so about rather than forcing into a bucket."
+
+Click a row, then **← Back to clause review**.
+
+> "Each one opens with its own evidence and findings, and comes straight back."
+
+---
+
+## 4:10 — Where the risk level comes from (40 s)
 
 Open `static/data/rules.json` in the editor, scroll to `severity`.
 
@@ -111,7 +130,7 @@ Scroll to a category block.
 
 ---
 
-## 4:35 — It survives its own infrastructure failing (45 s)
+## 4:50 — It survives its own infrastructure failing (40 s)
 
 Second terminal:
 
@@ -140,7 +159,7 @@ Wait for the retry tick (~5 s).
 
 ---
 
-## 5:20 — Numbers (40 s)
+## 5:30 — Numbers (30 s)
 
 Click **📊**.
 
@@ -202,6 +221,7 @@ plus the public questions and the out-of-scope set.
 | Page will not load | `docker compose up --build`; check `/health` |
 | Nothing renders after a click | Open the console; the app logs its own errors |
 | Backend down and you wanted it up | The app still works. Say so, and use it as the resilience demo early |
+| Devtools open during the outage beat | `ERR_CONNECTION_REFUSED` in the console is the killed backend, not a bug |
 | Benchmark is slow on the venue's laptop | `node tools/benchmark.js --runs 2000` |
 
 Have the screen recording ready. If the laptop dies, play it and keep talking.
