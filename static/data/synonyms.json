@@ -1,0 +1,49 @@
+{
+  "categories": {
+    "Payment": ["payment", "pay", "invoice", "fee", "billing", "net 30", "late fee", "prepay", "upfront", "disputed"],
+    "Termination": ["terminate", "termination", "notice", "cancel", "exit", "end the agreement", "breach", "cure", "fix", "convenience", "walk away"],
+    "Data Protection": ["data", "privacy", "personal data", "gdpr", "breach notification", "encrypt", "encryption", "at rest", "in transit", "subprocessor", "sub-processor", "deletion", "retention"],
+    "Confidentiality": ["confidential", "confidentiality", "nda", "non-disclosure", "secrecy", "trade secret", "proprietary", "survival period"],
+    "Automatic Renewal": ["renew", "renewal", "auto-renew", "automatic renewal", "rollover", "roll over", "renewal reminder", "opt out", "term extends"],
+    "Intellectual Property": ["ip", "intellectual property", "ownership", "own", "copyright", "licence", "license", "deliverables", "work product", "pre-existing materials"],
+    "Limitation of Liability": ["liability", "liable", "cap", "damages", "limitation", "indemnity", "carve-out", "carve out", "unlimited"]
+  },
+  "sub_aspects": [
+    { "check_id": "DP.C4", "category": "Data Protection", "phrases": ["breach notification time", "how fast must they tell us", "breach notice", "notify us of a breach", "report a breach", "notification window", "how quickly", "how soon"] },
+    { "check_id": "DP.C3", "category": "Data Protection", "phrases": ["encryption of stored data", "data at rest", "at rest", "stored data", "storage encryption", "encrypt stored"] },
+    { "check_id": "DP.C2", "category": "Data Protection", "phrases": ["in transit", "while being sent", "transmission encryption", "encrypt in transit", "over the network"] },
+    { "check_id": "DP.C5", "category": "Data Protection", "phrases": ["subprocessor", "sub-processor", "prior approval", "new vendors", "third party processors"] },
+    { "check_id": "DP.C6", "category": "Data Protection", "phrases": ["deletion", "delete our data", "return our data", "retention period", "after the service ends"] },
+    { "check_id": "DP.C1", "category": "Data Protection", "phrases": ["purpose limitation", "what can they use the data for", "other purposes", "internal business purpose"] },
+    { "check_id": "TERM.C3", "category": "Termination", "phrases": ["time to fix", "cure period", "chance to remedy", "fix the breach", "remedy the breach", "put it right"] },
+    { "check_id": "TERM.C1", "category": "Termination", "phrases": ["for convenience", "without cause", "walk away", "exit early", "leave without a reason"] },
+    { "check_id": "TERM.C2a", "category": "Termination", "phrases": ["how much notice must we give", "notice we must give", "our notice period"] },
+    { "check_id": "TERM.C2b", "category": "Termination", "phrases": ["how much notice do they give", "their notice period", "notice they must give"] },
+    { "check_id": "CONF.C2", "category": "Confidentiality", "phrases": ["confidentiality period", "how long does it last", "survival period", "how long is confidential", "duration of confidentiality"] },
+    { "check_id": "CONF.C1", "category": "Confidentiality", "phrases": ["mutual", "one way", "one-way", "both parties bound", "is it reciprocal"] },
+    { "check_id": "CONF.C3", "category": "Confidentiality", "phrases": ["exclusions", "carve outs", "public information", "already known"] },
+    { "check_id": "CONF.C4", "category": "Confidentiality", "phrases": ["trade secret", "trade secrets"] },
+    { "check_id": "PAY.C1", "category": "Payment", "phrases": ["when do we pay", "payment window", "net terms", "payment terms", "how many days to pay", "how long do we have to pay"] },
+    { "check_id": "PAY.C2", "category": "Payment", "phrases": ["prepayment", "upfront payment", "pay in advance", "before work begins", "advance payment"] },
+    { "check_id": "PAY.C3", "category": "Payment", "phrases": ["disputed invoice", "hold payment", "withhold payment", "dispute right"] },
+    { "check_id": "PAY.C4", "category": "Payment", "phrases": ["late fee", "late payment interest", "penalty for paying late", "interest on late payment"] }
+  ],
+  "contract_aliases": {
+    "C-001": ["brightdesk", "bright desk", "saas subscription"],
+    "C-002": ["novastaff", "nova staff", "professional services"],
+    "C-003": ["cloudminds", "cloud minds", "data processing addendum", "dpa"],
+    "C-004": ["eventpro", "event pro", "partnership"],
+    "C-005": ["marketloop", "market loop", "marketing services"],
+    "C-006": ["securelink", "secure link", "vendor agreement"],
+    "C-007": ["freelance", "freelancer", "independent developer", "developer"],
+    "C-008": ["horizon", "regional distribution", "distribution"]
+  },
+  "stopwords": [
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "do", "does", "did",
+    "of", "to", "in", "on", "for", "with", "and", "or", "if", "it", "its", "this",
+    "that", "we", "us", "our", "they", "them", "their", "you", "your", "what", "how",
+    "when", "which", "who", "whom", "can", "could", "should", "would", "will", "shall",
+    "may", "must", "have", "has", "had", "there", "about", "under", "from", "by", "at",
+    "as", "any", "does", "long", "much", "many", "s"
+  ]
+}

@@ -1,0 +1,17 @@
+services:
+  clause-guard:
+    build: .
+    image: clause-guard:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_PATH: /data/clause_guard.db
+    volumes:
+      - clause-guard-data:/data
+    restart: unless-stopped
+
+volumes:
+  clause-guard-data:

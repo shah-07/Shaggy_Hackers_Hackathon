@@ -1,0 +1,231 @@
+{
+  "C-001": {
+    "id": "C-001",
+    "title": "BrightDesk SaaS Subscription Agreement",
+    "parties": ["Northstar Solutions Ltd.", "BrightDesk Software Ltd."],
+    "dataset_note": "This excerpt does not include a data protection clause.",
+    "clauses": [
+      {
+        "heading": "Payment",
+        "category": "Payment",
+        "text": "The Customer must pay each undisputed invoice within 15 calendar days after the invoice date."
+      },
+      {
+        "heading": "Termination",
+        "category": "Termination",
+        "text": "Either party may terminate this Agreement for convenience by giving the other party 30 days' written notice."
+      },
+      {
+        "heading": "Automatic Renewal",
+        "category": "Automatic Renewal",
+        "text": "The Agreement automatically renews for another 12-month term unless the Customer gives written notice at least 60 days before the current term ends."
+      },
+      {
+        "heading": "Limitation of Liability",
+        "category": "Limitation of Liability",
+        "text": "BrightDesk's total liability under this Agreement will not exceed the fees paid by the Customer during the one month before the event that caused the claim."
+      }
+    ]
+  },
+  "C-002": {
+    "id": "C-002",
+    "title": "NovaStaff Professional Services Agreement",
+    "parties": ["Northstar Solutions Ltd.", "NovaStaff Services Ltd."],
+    "dataset_note": "This excerpt does not include an automatic renewal clause.",
+    "clauses": [
+      {
+        "heading": "Payment",
+        "category": "Payment",
+        "text": "The Customer must pay 100% of the project fee before NovaStaff begins any work."
+      },
+      {
+        "heading": "Termination",
+        "category": "Termination",
+        "text": "NovaStaff may terminate the Agreement for any reason by giving 7 days notice. The Customer may terminate only for a material breach that remains unfixed for 30 days."
+      },
+      {
+        "heading": "Confidentiality",
+        "category": "Confidentiality",
+        "text": "The Customer must protect all confidential information received from NovaStaff. NovaStaff has no confidentiality duty for information received from the Customer."
+      },
+      {
+        "heading": "Intellectual Property",
+        "category": "Intellectual Property",
+        "text": "NovaStaff owns all reports, software, designs, and other work created under this Agreement. The Customer receives a non-transferable licence to use the work for six months."
+      }
+    ]
+  },
+  "C-003": {
+    "id": "C-003",
+    "title": "CloudMinds Data Processing Addendum",
+    "parties": ["Northstar Solutions Ltd.", "CloudMinds Hosting Ltd."],
+    "dataset_note": "All clauses in this excerpt relate to data protection.",
+    "clauses": [
+      {
+        "heading": "Use of Data",
+        "category": "Data Protection",
+        "text": "CloudMinds may use personal data for providing the service and for any other internal business purpose."
+      },
+      {
+        "heading": "Security",
+        "category": "Data Protection",
+        "text": "CloudMinds will encrypt personal data while it is being sent over public networks. Encryption of stored data is not required."
+      },
+      {
+        "heading": "Breach Notice",
+        "category": "Data Protection",
+        "text": "CloudMinds will notify the Customer of a confirmed personal data breach within 72 hours after confirmation."
+      },
+      {
+        "heading": "Subprocessors",
+        "category": "Data Protection",
+        "text": "CloudMinds may appoint new subprocessors without prior approval. An updated list will be published on its website."
+      },
+      {
+        "heading": "Data Return and Deletion",
+        "category": "Data Protection",
+        "text": "CloudMinds will delete or return personal data within 90 days after the service ends."
+      }
+    ]
+  },
+  "C-004": {
+    "id": "C-004",
+    "title": "EventPro Partnership Agreement",
+    "parties": ["Northstar Solutions Ltd.", "EventPro Bangladesh Ltd."],
+    "dataset_note": "This agreement has no automatic renewal clause.",
+    "clauses": [
+      {
+        "heading": "Payment",
+        "category": "Payment",
+        "text": "Undisputed invoices are payable within 30 calendar days after receipt and acceptance of the related service."
+      },
+      {
+        "heading": "Termination",
+        "category": "Termination",
+        "text": "Either party may terminate this Agreement for convenience by giving 30 days written notice."
+      },
+      {
+        "heading": "Confidentiality",
+        "category": "Confidentiality",
+        "text": "Both parties must protect the other party's confidential information and use it only for this Agreement. This duty continues for three years after the Agreement ends. Public, previously known, and independently developed information is excluded."
+      }
+    ]
+  },
+  "C-005": {
+    "id": "C-005",
+    "title": "MarketLoop Marketing Services Agreement",
+    "parties": ["Northstar Solutions Ltd.", "MarketLoop Agency Ltd."],
+    "dataset_note": "The agreement contains several clauses that differ from the company standards.",
+    "clauses": [
+      {
+        "heading": "Payment",
+        "category": "Payment",
+        "text": "All invoices must be paid within 7 calendar days and before the related campaign begins."
+      },
+      {
+        "heading": "Automatic Renewal",
+        "category": "Automatic Renewal",
+        "text": "After the first month, the Agreement renews one month at a time. Either party may stop the next renewal by giving 7 days written notice."
+      },
+      {
+        "heading": "Termination",
+        "category": "Termination",
+        "text": "Either party may terminate the Agreement for convenience by giving 14 days written notice."
+      },
+      {
+        "heading": "Intellectual Property",
+        "category": "Intellectual Property",
+        "text": "MarketLoop owns all campaign designs, reports, and custom materials. The Customer may use them only while this Agreement remains active."
+      },
+      {
+        "heading": "Liability",
+        "category": "Limitation of Liability",
+        "text": "The Customer has unlimited liability. MarketLoop's total liability is limited to one month of fees."
+      }
+    ]
+  },
+  "C-006": {
+    "id": "C-006",
+    "title": "SecureLink Vendor Agreement",
+    "parties": ["Northstar Solutions Ltd.", "SecureLink Systems Ltd."],
+    "dataset_note": "Most clauses follow the company standards, but the termination clause needs review.",
+    "clauses": [
+      {
+        "heading": "Payment",
+        "category": "Payment",
+        "text": "The Customer will pay undisputed invoices within 30 calendar days after accepting the delivered work."
+      },
+      {
+        "heading": "Termination for Breach",
+        "category": "Termination",
+        "text": "Either party may terminate the Agreement immediately after any breach. The party in breach does not have a right to fix the breach."
+      },
+      {
+        "heading": "Data Protection",
+        "category": "Data Protection",
+        "text": "Personal data must be encrypted while being sent and while being stored. Confirmed breaches must be reported within 24 hours. New subprocessors require the Customer's written approval. Data must be deleted or returned within 30 days after termination."
+      },
+      {
+        "heading": "Limitation of Liability",
+        "category": "Limitation of Liability",
+        "text": "For ordinary claims, each party's total liability is limited to the fees paid during the previous 12 months. The limit does not apply to fraud, gross negligence, confidentiality breaches, data protection breaches, or intellectual property infringement."
+      }
+    ]
+  },
+  "C-007": {
+    "id": "C-007",
+    "title": "Freelance Development Agreement",
+    "parties": ["Northstar Solutions Ltd.", "an Independent Developer"],
+    "dataset_note": "This excerpt does not include a termination clause.",
+    "clauses": [
+      {
+        "heading": "Payment",
+        "category": "Payment",
+        "text": "The Customer will pay 50% of the total fee before work begins and 50% after final acceptance."
+      },
+      {
+        "heading": "Confidentiality",
+        "category": "Confidentiality",
+        "text": "Both parties must protect confidential information for one year after the Agreement ends."
+      },
+      {
+        "heading": "Intellectual Property",
+        "category": "Intellectual Property",
+        "text": "After full payment, the Customer owns all custom deliverables. The Developer keeps ownership of tools created before this Agreement and gives the Customer a permanent licence to use those tools within the deliverables."
+      },
+      {
+        "heading": "Limitation of Liability",
+        "category": "Limitation of Liability",
+        "text": "The Developer's total liability is limited to the fees paid during the previous 12 months."
+      }
+    ]
+  },
+  "C-008": {
+    "id": "C-008",
+    "title": "Regional Distribution Agreement",
+    "parties": ["Northstar Solutions Ltd.", "Horizon Distribution Ltd."],
+    "dataset_note": "This excerpt does not include a limitation of liability clause.",
+    "clauses": [
+      {
+        "heading": "Payment",
+        "category": "Payment",
+        "text": "The Customer must pay undisputed invoices within 30 calendar days after receipt."
+      },
+      {
+        "heading": "Termination",
+        "category": "Termination",
+        "text": "Either party may terminate for convenience by giving 90 days written notice."
+      },
+      {
+        "heading": "Automatic Renewal",
+        "category": "Automatic Renewal",
+        "text": "The Agreement automatically renews for a further 24 months unless either party gives 90 days written notice before the current term ends."
+      },
+      {
+        "heading": "Confidentiality",
+        "category": "Confidentiality",
+        "text": "Both parties must protect the other party's confidential information for three years after the Agreement ends."
+      }
+    ]
+  }
+}
