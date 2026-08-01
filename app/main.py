@@ -7,9 +7,11 @@ engine.
 """
 
 import logging
+import time
+from collections import Counter, deque
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -39,6 +41,37 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
 
 
+# --- Request instrumentation -------------------------------------------------
+
+STARTED_AT = time.time()
+REQUEST_COUNTS: Counter = Counter()
+LATENCIES: dict[str, deque] = {}
+
+
+def percentile(values: list[float], p: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    index = min(len(ordered) - 1, max(0, int(-(-p / 100 * len(ordered))) - 1))
+    return round(ordered[index], 3)
+
+
+@app.middleware("http")
+async def record_timing(request: Request, call_next):
+    started = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - started) * 1000
+
+    route = request.url.path
+    if not route.startswith("/api") and route not in ("/health", "/metrics"):
+        route = "static"
+
+    REQUEST_COUNTS[f"{request.method} {route}"] += 1
+    REQUEST_COUNTS[f"status_{response.status_code // 100}xx"] += 1
+    LATENCIES.setdefault(route, deque(maxlen=1000)).append(elapsed_ms)
+    return response
+
+
 class ReviewAction(BaseModel):
     trace_id: str = Field(min_length=1, max_length=64)
     action: str = Field(min_length=1, max_length=32)
@@ -55,6 +88,42 @@ class ReviewAction(BaseModel):
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "version": settings.app_version}
+
+
+@app.get("/metrics")
+def metrics() -> dict:
+    """Counters and latency percentiles for the backend's own work.
+
+    The risk engine runs in the browser, so the numbers that matter for query
+    latency are in the app's metrics panel. These cover the host: request mix,
+    response times, and how much has been persisted.
+    """
+    actions = db.history(limit=1000)
+    by_risk: Counter = Counter(row["risk_level"] or "n/a" for row in actions)
+    by_action: Counter = Counter(row["action"] for row in actions)
+
+    return {
+        "version": settings.app_version,
+        "uptime_s": round(time.time() - STARTED_AT, 1),
+        "requests": dict(REQUEST_COUNTS),
+        "latency_ms": {
+            route: {
+                "n": len(samples),
+                "p50": percentile(list(samples), 50),
+                "p95": percentile(list(samples), 95),
+            }
+            for route, samples in LATENCIES.items()
+        },
+        "sessions": {
+            "review_actions": db.count(),
+            "by_action": dict(by_action),
+            "by_risk_level": dict(by_risk),
+        },
+        "llm": {
+            "enabled": settings.llm_active,
+            "reason": None if settings.llm_active else "disabled by configuration",
+        },
+    }
 
 
 @app.post("/api/session")

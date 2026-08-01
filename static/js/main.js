@@ -8,8 +8,11 @@
 
 import { assess } from "./engine/pipeline.js";
 import { SessionStore } from "./store.js";
+import { Telemetry } from "./telemetry.js";
 import { clear, el } from "./ui/dom.js";
 import { renderEvidence } from "./ui/evidence.js";
+import { renderLogDrawer } from "./ui/logdrawer.js";
+import { renderMetrics } from "./ui/metrics.js";
 import { renderHistory, renderReview } from "./ui/review.js";
 import {
   renderChecks,
@@ -29,6 +32,10 @@ const dom = {
   resultRoot: document.getElementById("result-root"),
   historyList: document.getElementById("history-list"),
   storageMode: document.getElementById("storage-mode"),
+  metricsDrawer: document.getElementById("metrics-drawer"),
+  logDrawer: document.getElementById("log-drawer"),
+  toggleMetrics: document.getElementById("toggle-metrics"),
+  toggleLogs: document.getElementById("toggle-logs"),
 };
 
 const state = {
@@ -38,6 +45,7 @@ const state = {
   comment: "",
 };
 
+const telemetry = new Telemetry();
 const store = new SessionStore();
 
 async function loadData() {
@@ -92,6 +100,20 @@ function renderStorageMode() {
   dom.storageMode.dataset.mode = store.mode;
 }
 
+function renderDrawers() {
+  if (!dom.metricsDrawer.hidden) {
+    renderMetrics(dom.metricsDrawer, telemetry, {
+      serverNote:
+        "Server-side counters and percentiles are at /metrics. These are the browser's own numbers — the engine runs here.",
+    });
+  }
+  if (!dom.logDrawer.hidden) {
+    renderLogDrawer(dom.logDrawer, telemetry, {
+      traceId: state.result ? state.result.trace_id : null,
+    });
+  }
+}
+
 function renderHistoryList() {
   clear(dom.historyList).append(
     ...renderHistory(store.latestPerAssessment(), {
@@ -126,6 +148,11 @@ function reviewSection(result) {
         comment,
         reason: result.reason,
       });
+      telemetry.count("review_actions");
+      telemetry.log("info", "review", `${action} recorded`, {
+        trace_id: result.trace_id,
+        storage: store.mode,
+      });
       state.comment = "";
       render();
     },
@@ -137,6 +164,7 @@ function render() {
   const root = clear(dom.resultRoot);
   renderStorageMode();
   renderHistoryList();
+  renderDrawers();
 
   if (!result) {
     root.append(
@@ -189,13 +217,15 @@ function render() {
 
 function runAssessment() {
   const query = dom.queryInput.value.trim();
-  state.result = assess(
-    {
-      query,
-      contract_id: dom.contractSelect.value,
-      category: state.category,
-    },
-    state.data,
+  state.result = telemetry.observe(
+    assess(
+      {
+        query,
+        contract_id: dom.contractSelect.value,
+        category: state.category,
+      },
+      state.data,
+    ),
   );
 
   // Keep the sidebar in step with whatever the router decided.
@@ -209,8 +239,21 @@ function runAssessment() {
   return state.result;
 }
 
+function toggleDrawer(button, drawer) {
+  const open = drawer.hidden;
+  drawer.hidden = !open;
+  button.setAttribute("aria-pressed", String(open));
+  renderDrawers();
+}
+
 function wire() {
   dom.reviewButton.addEventListener("click", runAssessment);
+  dom.toggleMetrics.addEventListener("click", () =>
+    toggleDrawer(dom.toggleMetrics, dom.metricsDrawer),
+  );
+  dom.toggleLogs.addEventListener("click", () =>
+    toggleDrawer(dom.toggleLogs, dom.logDrawer),
+  );
   dom.contractSelect.addEventListener("change", runAssessment);
   dom.queryInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -220,7 +263,21 @@ function wire() {
   });
   // A background reconnect changes what the audit trail should say, so the
   // whole result panel is redrawn rather than just the pill.
-  store.onChange(render);
+  let lastMode = store.mode;
+  store.onChange(() => {
+    if (store.mode !== lastMode) {
+      if (store.mode === "local") telemetry.count("fallback_events");
+      telemetry.log(
+        store.mode === "local" ? "warn" : "info",
+        "store",
+        store.mode === "local"
+          ? "backend unreachable — actions are queued locally"
+          : "backend reachable — queued actions replayed",
+      );
+      lastMode = store.mode;
+    }
+    render();
+  });
 }
 
 async function boot() {
@@ -249,7 +306,12 @@ async function boot() {
   }, 5000);
 
   // Exposed for the demo script and for manual poking in the console.
-  window.clauseGuard = { assess: (input) => assess(input, state.data), state, store };
+  window.clauseGuard = {
+    assess: (input) => assess(input, state.data),
+    state,
+    store,
+    telemetry,
+  };
 }
 
 boot();

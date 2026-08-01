@@ -98,6 +98,33 @@ def test_a_malformed_action_is_rejected():
     assert client.post("/api/session", json={"action": "APPROVED"}).status_code == 422
 
 
+# --- Observability -----------------------------------------------------------
+
+
+def test_metrics_reports_requests_and_sessions():
+    client.post("/api/session", json=ACTION)
+    client.get("/health")
+
+    body = client.get("/metrics").json()
+
+    assert body["version"]
+    assert body["uptime_s"] >= 0
+    assert body["requests"]["POST /api/session"] >= 1
+    assert body["sessions"]["review_actions"] == 1
+    assert body["sessions"]["by_action"]["APPROVED"] == 1
+    assert body["sessions"]["by_risk_level"]["MEDIUM"] == 1
+
+    latency = body["latency_ms"]["/api/session"]
+    assert latency["n"] >= 1
+    assert latency["p95"] >= latency["p50"] >= 0
+
+
+def test_metrics_reports_the_llm_as_off_by_default():
+    body = client.get("/metrics").json()
+    assert body["llm"]["enabled"] is False
+    assert body["llm"]["reason"]
+
+
 def test_history_survives_a_restart(tmp_path):
     """Stop the process, start it again, and the trail is still there."""
     path = str(tmp_path / "restart.db")
