@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the test suite
+        run: python -m pytest -q
+
+      - name: Benchmark the engine
+        run: node tools/benchmark.js --runs 5000
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t clause-guard:ci .
+
+      - name: Start it and check health
+        run: |
+          docker run -d --name clause-guard -p 8000:8000 clause-guard:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo "" && break
+            fi
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/health | grep -q '"status":"ok"'
+          curl -fsS http://localhost:8000/ | grep -q "Clause Guard"
+          curl -fsS http://localhost:8000/data/contracts.json | grep -q "C-001"
+          curl -fsS http://localhost:8000/metrics | grep -q '"version"'
+
+      - name: Container logs
+        if: always()
+        run: docker logs clause-guard

@@ -1,119 +1,279 @@
-# Contract Review Assistant
+# Clause Guard
 
-A small, safe AI-assisted system that helps a human reviewer check contract clauses against company-approved standards, flag risk, and show evidence for every result.
+**A contract review assistant that shows its work.**
 
-Built for the Intra IUB Hackathon — Final Round (4-hour build).
+It reads one clause of a contract, compares it against the company-approved
+standard, assigns a risk level from deterministic rules, and displays the exact
+evidence for that decision. When the clause is not there, it says so instead of
+guessing. A human reviewer always makes the final call.
 
-## Overview
+Built for the Intra IUB Hackathon, final round. The full specification is in
+[`SPEC.md`](SPEC.md).
 
-Companies rely on contracts for hiring, procurement, vendor relationships, and partnerships. Reading them carefully takes time, and important risks are easy to miss. This system reads a contract, finds the clauses that matter, compares them against approved company standards, and shows a risk level with supporting evidence — but it never makes the final call. A human reviewer always does.
+---
 
-## Core safety principles
+## The one idea
 
-These are non-negotiable and shape every design decision in this project:
+**No language model decides anything.**
 
-- The system is an assistant, not a decision-maker. A human reviewer always makes the final call.
-- No invented clauses, standards, or legal reasoning. If the required text isn't in the dataset, the system says so.
-- Every risk result must be shown with its evidence — the exact contract clause and the exact standard it was compared against.
-- The system never gives legal advice.
-- Uncertain or incomplete results are marked clearly as **Not Enough Information**, never guessed.
+Risk comes from a rule engine reading typed facts that a regex pulled out of the
+clause, each carrying the character span it came from. A model is optional, off
+by default, and permitted exactly one job — rephrasing an already-computed
+sentence — with its output checked token by token before it reaches the screen.
 
-## Scope
+Everything else in this repository follows from that.
 
-This build supports **4 of the 7 possible clause categories**:
-
-- Payment
-- Termination
-- Data Protection
-- Confidentiality
-
-(Automatic Renewal, Intellectual Property, and Limitation of Liability are out of scope for this build.)
-
-## Risk levels
-
-| Label | Meaning |
-|---|---|
-| Low Risk | Clause matches the standard or offers equal/better protection |
-| Medium Risk | Clause differs from the standard; limited or negotiable issue |
-| High Risk | Clause clearly conflicts with the standard or creates major risk |
-| Not Enough Information | Required clause or supporting data is missing — the system does not guess |
-
-## How it works
-
-1. **Select** a contract and a clause category
-2. **Retrieve** the relevant clause and the matching company standard (direct lookup, not open-ended search)
-3. **Check** whether the clause is actually present — if not, stop and return "Not Enough Information"
-4. **Compare** the clause against the standard using rule-based logic (day counts, percentages, notice periods, yes/no conditions) — this is deterministic, not model-generated, which is how the system avoids hallucinating a risk decision
-5. **Classify** the risk level from the comparison result
-6. **Assemble evidence** — the exact clause text, the exact standard text and ID, and a short reason grounded only in that text
-7. **Display** the result to the reviewer
-8. **Human review** — Approve, Reject, Mark for review, or Add feedback
-
-An LLM, if used at all, is restricted to rephrasing an already-computed rule-based result into readable language — it never decides the risk level itself.
-
-## Dataset
-
-Provided by the organizers, all standards belong to **Northstar Solutions Ltd.**:
-
-- 8 sample contract excerpts (`C-001`–`C-008`)
-- 7 approved clause standards (`STD-PAY-01`, `STD-TERM-01`, `STD-DP-01`, `STD-CONF-01`, `STD-REN-01`, `STD-IP-01`, `STD-LIAB-01`) — this build uses `STD-PAY-01`, `STD-TERM-01`, `STD-DP-01`, `STD-CONF-01`
-- 12 public test questions (`PQ-01`–`PQ-12`) — 6 fall within this build's scope: PQ-02, PQ-04, PQ-05, PQ-06, PQ-10, PQ-11
-- 3 official missing-information cases (`MI-01`–`MI-03`) — only MI-02 (C-007, termination) falls within scope; additional in-scope missing-clause cases were verified manually (e.g. C-003 has no payment clause, C-001 has no data protection clause)
-
-No real confidential information is included in the dataset.
-
-## Tech stack
-
-- Static front end (HTML/CSS/JS) — dataset embedded as JSON, all comparison logic runs client-side
-- No backend required for the core system
-- Optional: a thin backend only if an LLM phrasing layer is added, to keep any API key server-side
-
-## Getting started
+## Quick start
 
 ```bash
 git clone <repo-url>
-cd contract-review-assistant
-# open index.html in a browser, or serve locally:
-npx serve .
+cd Shaggy_Hackers_Hackathon
+docker compose up
 ```
 
-No build step or API key is required to run the core rule-based system.
+Open <http://localhost:8000>. That is the whole setup — no API key, no external
+service, no network access required.
 
-## Project structure
+<details>
+<summary>Without Docker</summary>
 
-```
-contract-review-assistant/
-├── index.html
-├── css/
-│   └── styles.css
-├── js/
-│   ├── data.js          # loads contracts + standards
-│   ├── retrieval.js      # clause + standard lookup
-│   ├── compare.js         # rule-based comparison logic
-│   ├── risk.js            # risk classification
-│   ├── evidence.js         # evidence + reason assembly
-│   └── review.js           # human review state (approve/reject/mark/feedback)
-├── data/
-│   ├── contracts.json
-│   └── standards.json
-└── README.md
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 ```
 
-## What this system does not do
+Then open <http://localhost:8000>. Node 22+ is needed only to run the tests and
+the benchmark, not the app.
+</details>
 
-- Give legal advice or make a final decision
-- Process scanned documents or perform OCR
-- Handle clause categories outside Payment, Termination, Data Protection, and Confidentiality
-- Guarantee a decision-making LLM never hallucinates — mitigated by keeping the risk decision fully rule-based instead of model-generated
-- Include production-grade auth, CI/CD, monitoring, or scaling infrastructure
+## What you should try first
 
-## Presentation notes
+| Do this | Because |
+|---|---|
+| C-001 · Payment | The core loop: MEDIUM, with the differing phrase underlined on both sides |
+| Ask *"What is the breach notification time in the CloudMinds addendum?"* | Routes to C-003, Data Protection, and leads with check DP.C4 — no dropdown touched |
+| Ask *"How much notice to end the Freelance Development Agreement?"* | C-007 has no termination clause. Not Enough Information, and not one number in the response |
+| C-001 · Automatic Renewal | Out of scope: shows the clause and the standard, refuses to score them |
+| Stop the backend, then review something | Keeps working; the action queues locally and the interface says so |
 
-Talking points to cover during judging:
+## Architecture
 
-- How clause and standard retrieval works
-- How the comparison logic works
-- How the system prevents made-up answers (rule-based decisions, evidence-first output)
-- How it could scale to more contracts and categories
-- How private contract data could be protected in a real deployment
-- What would be improved with more time
+```
+Browser (static ES modules, no build step)
+  data/*.json → Router → Retriever → Extractor → Rule engine → Result
+                intent    BM25 +      regex →     checks →      + evidence
+                          synonyms    facts       risk level    + timings
+                                                        │
+                                          Verdict UI ───┴─── Human review
+                                                              │
+FastAPI + SQLite ←────────── POST /api/session ←──────────────┘
+  /health  /metrics  /api/session  /api/rephrase       (localStorage if down)
+```
+
+Diagrams, the sequence of a single query, and the reasoning behind each choice
+are in [`docs/architecture.md`](docs/architecture.md).
+
+**The engine runs in the browser.** Contract text never crosses the network in
+the default configuration. That is the privacy answer, not a performance one.
+
+**There is one engine and it is JavaScript.** The Python test suite drives the
+same modules under Node through `tools/run_engine.js`. A parallel Python
+implementation would be a second behaviour to keep in step, and the two would
+eventually disagree about the one thing that must never be ambiguous.
+
+## Scope
+
+Four clause categories are scored: **Payment**, **Termination**, **Data
+Protection**, **Confidentiality**.
+
+Three are loaded but deliberately not scored — Automatic Renewal, Intellectual
+Property, Limitation of Liability. Asking about them returns
+`CATEGORY_NOT_SUPPORTED`: the clause and the standard are shown for reference
+and no risk level is produced. Fabricating a verdict for a category the system
+was not built to judge would be worse than declining.
+
+## How a decision is made
+
+1. **Route.** Contract by ID, then by fuzzy party name, then by the dropdown.
+   Category by weighted term overlap with a synonym dictionary and Levenshtein
+   ≤ 2 typo tolerance. Sub-aspect phrases map onto a single check, so *"does it
+   require encryption of stored data"* targets `DP.C3` rather than the whole
+   clause. **Two close candidates produce buttons, not a guess.**
+2. **Retrieve.** BM25 (`k1=1.5`, `b=0.75`) over the contract's clauses, with
+   single-word synonym expansion at 0.6 and a 2.0× category prior. The score is
+   displayed, so the choice of clause is visible rather than asserted.
+3. **Extract.** Declarative patterns from `rules.json` produce typed facts, each
+   with its character span and source heading. An unextractable fact is `null`,
+   and `null` never becomes an assumption.
+4. **Evaluate.** Each check compares one fact to one requirement and returns
+   PASS, MEDIUM, HIGH, or NOT_ADDRESSED using the published ratio table. Clause
+   risk is the worst outcome. NOT_ADDRESSED never raises it.
+
+### The policy table
+
+Every threshold lives in `static/data/rules.json`, not in code.
+
+| Shortfall — contract gives *less* than required | | Excess — contract demands *more* than allowed | |
+|---|---|---|---|
+| ratio ≥ 1.0 | PASS | ratio ≤ 1.0 | PASS |
+| 0.40 – 0.99 | MEDIUM | 1.01 – 1.50 | MEDIUM |
+| < 0.40 | HIGH | > 1.50 | HIGH |
+
+Adding a fifth clause category is a JSON edit — a standard ID, its fact
+patterns, and its checks. No engine code changes.
+
+## How made-up answers are prevented
+
+Four layers, each independently testable:
+
+1. **No model in the decision path.** A test asserts that no engine module
+   imports outside its own directory or mentions the language layer at all.
+2. **`null` becomes NOT_ADDRESSED, never a value.** A silent clause produces a
+   coverage note, not a risk finding.
+3. **An absent clause returns Not Enough Information**, confirmed by two
+   independent signals — the contract's declared clause list and a retrieval
+   floor scored against the category's own vocabulary. If they disagree, the
+   result is flagged for the reviewer rather than resolved automatically.
+4. **The rewrite guard.** If the optional layer is switched on, its output is
+   validated token by token: an invented or dropped quantity, a swapped
+   standard ID, a length blow-up, or advisory language discards the rewrite and
+   restores the deterministic text. Discards are counted in the metrics panel.
+
+`tests/test_missing_info.py` makes this mechanical: for every
+Not-Enough-Information cell it asserts the generated text contains **no digit
+at all**, and for every assessed cell it asserts every number traces back to
+either an extracted fact or a published threshold.
+
+## Interface
+
+A single-page review console. Two things about it are load-bearing:
+
+- **The evidence pair.** The contract clause and the approved standard sit side
+  by side as inset panels, both verbatim, with the differing phrase underlined
+  in each. The comparison *is* the product, so it gets the visual weight.
+- **Typography is semantic.** A serif face is used only for material quoted
+  from a document; a sans face for everything the system generated. The reader
+  can tell at a glance what the document said versus what the machine
+  concluded. Both stacks resolve locally — no webfont is fetched.
+
+Risk is never signalled by colour alone: every level carries a colour, an
+uppercase word, and a distinct glyph. Every text colour is checked against WCAG
+AA in CI, computed from the design tokens themselves.
+
+## Results
+
+```
+$ python -m pytest -q
+277 passed
+```
+
+| Suite | What it proves |
+|---|---|
+| `test_golden.py` | 32/32 contract × category cells · 6 public questions with sub-aspect targeting · MI-02 · 8 out-of-scope |
+| `test_missing_info.py` | No fabricated numbers, anywhere; every fact span points at real text |
+| `test_corpus.py` | Clause text is byte-identical to Appendix A of SPEC.md (SHA-256 per clause) |
+| `test_router.py` | Contract and category resolution, typo tolerance, tie-break-by-asking, sub-aspect mapping |
+| `test_rephrase.py` | The rewrite guard, and that the browser and server implementations agree |
+| `test_observability.py` | Trace IDs, stage timings, retrieval ranking, benchmark harness |
+| `test_ui.py` | Banned vocabulary, permanent disclaimer, no external origins, WCAG AA contrast |
+| `test_api.py` | Health, metrics, append-only audit trail, idempotent replay, restart survival |
+
+### The golden matrix
+
+| Contract | Payment | Termination | Data Protection | Confidentiality |
+|---|---|---|---|---|
+| C-001 | MEDIUM | LOW | NEI | NEI |
+| C-002 | HIGH | HIGH | NEI | HIGH |
+| C-003 | NEI | NEI | HIGH | NEI |
+| C-004 | LOW | LOW | NEI | LOW |
+| C-005 | HIGH | MEDIUM | NEI | NEI |
+| C-006 | LOW | HIGH | LOW | NEI |
+| C-007 | MEDIUM | NEI | NEI | HIGH |
+| C-008 | LOW | HIGH | NEI | LOW |
+
+### Performance
+
+`node tools/benchmark.js --runs 20000`, single thread:
+
+| | route | retrieve | extract | evaluate | **total** |
+|---|---|---|---|---|---|
+| p50 | 0.167 ms | 0.048 ms | 0.009 ms | 0.003 ms | **0.236 ms** |
+| p95 | 0.305 ms | 0.080 ms | 0.017 ms | 0.009 ms | **0.402 ms** |
+
+~4,000 queries/sec. **$0.0000 per query** — full costing in
+[`docs/cost.md`](docs/cost.md).
+
+## Observability
+
+Every result carries a trace ID and a per-stage timing breakdown.
+
+- **📊 metrics panel** — queries, p50/p95 per stage, Not-Enough-Information
+  rate, review actions, rewrite accept/reject counts, fallback events.
+- **⚙ trace log** — every routing decision, retrieval score, and timing for the
+  assessment on screen.
+- **`GET /metrics`** — backend request mix, per-route latency percentiles,
+  persisted review counts by action and risk level.
+
+## Resilience
+
+Review actions are written to `localStorage` first, then to the backend. If the
+backend is unreachable the action stays queued and the interface says
+*"offline — saved locally"* rather than pretending it saved. A retry replays the
+queue on reconnect; the store is idempotent, so nothing duplicates.
+
+The audit trail is append-only — changing a decision adds a row, it never
+overwrites one.
+
+## The optional language layer
+
+Off by default and fully demonstrable without it.
+
+**Permitted:** rewriting an already-computed reason string into smoother prose.
+**Forbidden:** deciding risk, extracting facts, classifying clauses, answering
+questions, summarising contracts, anything that touches the rule engine.
+
+Only the computed narrative and the failing check labels ever leave the browser.
+The contract never does. Configure it in `.env` (see `.env.example`); with no
+key the server logs `llm: disabled (no key)`, starts normally, and the toggle
+stays greyed out with the reason in its tooltip.
+
+## Configuration
+
+Every value is optional — see [`.env.example`](.env.example). The app starts
+with no `.env` file at all.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DB_PATH` | `./clause_guard.db` | SQLite file for review sessions |
+| `LLM_ENABLED` | `false` | The optional rephrasing layer |
+| `LLM_API_KEY` | *(empty)* | Never fails startup when missing |
+
+## Layout
+
+```
+├── SPEC.md                     the specification this was built to
+├── static/
+│   ├── js/engine/              router · retriever · extractor · rules · pipeline
+│   ├── js/ui/                  verdict · evidence · review · metrics · log drawer
+│   ├── js/llm.js               optional, guarded, off by default
+│   └── data/                   contracts · standards · rules · synonyms
+├── app/                        FastAPI · SQLite · config · rephrase proxy
+├── tests/                      pytest, driving the JS engine under Node
+├── tools/                      run_engine.js · benchmark.js
+└── docs/                       architecture · cost · demo script
+```
+
+## What this does not do
+
+- Give an opinion, or make the final decision — a human does that
+- OCR or PDF parsing; the dataset is pre-structured
+- Score clause categories outside the four listed above
+- Guarantee that a language model never hallucinates — it removes the model
+  from the decision instead, which is a stronger guarantee than trying
+
+## Dataset
+
+Provided by the organisers. All standards belong to Northstar Solutions Ltd.:
+eight contract excerpts (`C-001`–`C-008`) and seven clause standards. No real
+confidential information is included. The corpus in `static/data/` is verified
+byte-for-byte against Appendix A of `SPEC.md` on every CI run.
