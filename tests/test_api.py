@@ -28,7 +28,7 @@ def test_health():
 def test_serves_the_app_shell():
     r = client.get("/")
     assert r.status_code == 200
-    assert "Clause Guard" in r.text
+    assert "Contract Reader" in r.text
 
 
 def test_serves_the_corpus():

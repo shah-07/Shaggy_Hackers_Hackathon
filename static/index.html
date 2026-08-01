@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Clause Guard — Contract Review Assistant</title>
+    <title>Contract Reader — clause review dashboard</title>
     <meta
       name="description"
-      content="Reviews a contract clause against a company-approved standard, assigns a risk level from deterministic rules, and shows the exact evidence."
+      content="Reads a contract clause against a company-approved standard, assigns a risk level from deterministic rules, and shows the exact evidence."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/tokens.css" />
@@ -16,8 +16,11 @@
   <body>
     <header class="app-header raised">
       <div class="brand">
-        <h1>Clause Guard</h1>
-        <span class="version" id="app-version">v1.0.0</span>
+        <span class="brand-mark" aria-hidden="true">CR</span>
+        <span class="brand-name">
+          <h1>Contract Reader</h1>
+          <span class="brand-sub">Clause review dashboard</span>
+        </span>
       </div>
 
       <!-- Permanent. There is no control to dismiss this. -->
@@ -67,13 +70,15 @@
     <section id="log-drawer" class="drawer inset" hidden aria-label="Trace log"></section>
 
     <div class="shell">
+      <!-- Input --------------------------------------------------------- -->
       <aside class="sidebar">
         <section class="panel raised">
           <p class="section-label">Contract</p>
 
-          <label class="control upload-drop" id="upload-label" for="contract-upload">
-            <span aria-hidden="true">↥</span>
-            <span id="upload-text">Upload a contract</span>
+          <label class="dropzone inset" id="dropzone" for="contract-upload">
+            <span class="dropzone-icon" aria-hidden="true">↥</span>
+            <span class="dropzone-title" id="upload-text">Drop a contract here</span>
+            <span class="dropzone-sub">or click to browse · .txt .md .json</span>
             <input
               type="file"
               id="contract-upload"
@@ -82,58 +87,67 @@
             />
           </label>
           <p class="hint" id="upload-hint">
-            Plain text, Markdown or JSON. Clauses are split on their headings and
-            each one is categorised here in the browser.
+            Clauses are split on their headings and categorised here in the
+            browser. Nothing is uploaded to a server.
           </p>
 
-          <div class="field" style="margin-top: var(--space-4)">
-            <label class="section-label" for="contract-select">
-              Loaded contracts
-            </label>
-            <select id="contract-select"></select>
+          <div class="field">
+            <label class="section-label" for="paste-input">Or paste the text</label>
+            <textarea
+              id="paste-input"
+              class="inset"
+              rows="4"
+              placeholder="Paste clause or contract text…"
+            ></textarea>
           </div>
 
-          <div class="field" style="margin-top: var(--space-5)">
-            <label class="section-label" for="query-input">Ask</label>
+          <div class="field">
+            <label class="section-label" for="query-input">
+              Question <span class="label-optional">optional</span>
+            </label>
             <textarea
               id="query-input"
+              class="inset"
+              rows="3"
               placeholder="e.g. What is the breach notification time?"
             ></textarea>
             <p class="hint">
               The clause category is worked out from your question. Ask nothing
-              and every supported category is reviewed.
+              and every supported category is checked.
             </p>
           </div>
 
           <button type="button" class="control primary" id="review-button">
-            Review
+            Check Contract
           </button>
-        </section>
 
-        <section class="panel raised">
-          <div style="display: flex; align-items: baseline; gap: 0.5rem">
-            <p class="section-label" style="margin: 0">History</p>
-            <span
-              class="storage-pill"
-              id="storage-mode"
-              data-mode="checking"
-              title="Where review actions are being saved"
-              >checking…</span
-            >
-            <button
-              type="button"
-              class="control history-clear"
-              id="history-clear"
-              hidden
-            >
-              Clear
-            </button>
+          <div class="samples">
+            <p class="section-label">Provided contracts</p>
+            <div class="chip-row" id="sample-row"></div>
           </div>
-          <ul class="history-list" id="history-list" style="margin-top: 0.75rem"></ul>
         </section>
       </aside>
 
-      <main class="result-stack" id="result-root" aria-live="polite"></main>
+      <!-- Results ------------------------------------------------------- -->
+      <main class="results" id="result-root" aria-live="polite"></main>
+
+      <!-- Session history ----------------------------------------------- -->
+      <aside class="history-panel panel raised">
+        <div class="history-head">
+          <p class="section-label" style="margin: 0">Session history</p>
+          <button type="button" class="control history-clear" id="history-clear" hidden>
+            Clear
+          </button>
+        </div>
+        <span
+          class="storage-pill"
+          id="storage-mode"
+          data-mode="checking"
+          title="Where review actions are being saved"
+          >checking…</span
+        >
+        <ul class="history-list" id="history-list"></ul>
+      </aside>
     </div>
 
     <script type="module" src="js/main.js"></script>

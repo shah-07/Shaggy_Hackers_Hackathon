@@ -1,9 +1,9 @@
 /**
  * Bootstrap and wiring.
  *
- * Loads the reference corpus, accepts uploaded contracts, drives the engine on
- * demand, and renders whichever result shape came back. The risk level and its
- * evidence are appended to the DOM in the same pass, so one can never appear
+ * Loads the reference corpus, accepts uploaded or pasted contracts, drives the
+ * engine on demand, and renders whichever result shape came back. The risk
+ * level and its evidence are produced in the same pass, so one can never exist
  * without the other.
  */
 
@@ -17,6 +17,7 @@ import { renderEvidence } from "./ui/evidence.js";
 import { renderLogDrawer } from "./ui/logdrawer.js";
 import { renderMetrics } from "./ui/metrics.js";
 import { renderHistory, renderReview, renderSummary } from "./ui/review.js";
+import { renderTabs } from "./ui/tabs.js";
 import {
   renderChecks,
   renderClarification,
@@ -29,12 +30,14 @@ const IN_SCOPE = ["Payment", "Termination", "Data Protection", "Confidentiality"
 const UPLOAD_KEY = "clause-guard.uploads.v1";
 
 const dom = {
-  contractSelect: document.getElementById("contract-select"),
+  dropzone: document.getElementById("dropzone"),
   upload: document.getElementById("contract-upload"),
   uploadText: document.getElementById("upload-text"),
   uploadHint: document.getElementById("upload-hint"),
+  pasteInput: document.getElementById("paste-input"),
   queryInput: document.getElementById("query-input"),
   reviewButton: document.getElementById("review-button"),
+  sampleRow: document.getElementById("sample-row"),
   resultRoot: document.getElementById("result-root"),
   historyList: document.getElementById("history-list"),
   historyClear: document.getElementById("history-clear"),
@@ -48,9 +51,13 @@ const dom = {
 
 const state = {
   data: null,
+  contractId: null,
   result: null,
   summary: null,
+  lastSummary: null, // kept so a clause can hand the reviewer back to the list
+  tab: "verdict",
   comment: "",
+  pastedFrom: "",
   rephrase: false,
   rewritten: null,
 };
@@ -72,7 +79,7 @@ async function loadData() {
   return Object.fromEntries(names.map((name, i) => [name, loaded[i]]));
 }
 
-// --- Uploaded contracts ------------------------------------------------------
+// --- Contracts ---------------------------------------------------------------
 
 function readStoredUploads() {
   try {
@@ -93,69 +100,68 @@ function writeStoredUploads() {
   }
 }
 
-async function handleUpload(files) {
+function addContract(source) {
+  const contract = parseUpload(source, state.data, state.data.contracts);
+  state.data.contracts[contract.id] = contract;
+  writeStoredUploads();
+  return contract;
+}
+
+async function handleFiles(files) {
   const added = [];
   const problems = [];
 
   for (const file of files) {
     try {
-      const contract = parseUpload(
-        await readFile(file),
-        state.data,
-        state.data.contracts,
-      );
-      state.data.contracts[contract.id] = contract;
-      added.push(contract);
-      telemetry.log("info", "upload", `${file.name} → ${contract.id}`, {
-        clauses: contract.clauses.length,
-      });
+      added.push(addContract(await readFile(file)));
+      telemetry.log("info", "upload", `${file.name} loaded`);
     } catch (error) {
       problems.push(error.message);
       telemetry.log("warn", "upload", error.message);
     }
   }
 
-  writeStoredUploads();
-  buildContractOptions();
-
+  reportUpload(added, problems);
   if (added.length) {
-    dom.contractSelect.value = added[added.length - 1].id;
-    dom.uploadText.textContent =
-      added.length === 1 ? added[0].title : `${added.length} contracts loaded`;
+    state.contractId = added[added.length - 1].id;
     runAssessment();
   }
+}
 
+function reportUpload(added, problems) {
+  if (added.length) {
+    dom.uploadText.textContent =
+      added.length === 1 ? added[0].title : `${added.length} contracts loaded`;
+  }
   dom.uploadHint.textContent = problems.length
     ? problems.join(" · ")
     : added.length
       ? `${added[0].clauses.length} clause${added[0].clauses.length === 1 ? "" : "s"} detected. Categories were worked out here in the browser.`
       : dom.uploadHint.textContent;
   dom.uploadHint.classList.toggle("hint-problem", problems.length > 0);
+  renderSamples();
 }
 
-function buildContractOptions() {
-  const current = dom.contractSelect.value;
-  clear(dom.contractSelect);
-
-  const uploaded = Object.values(state.data.contracts).filter((c) => c.uploaded);
-  const reference = Object.values(state.data.contracts).filter((c) => !c.uploaded);
-
-  const group = (label, contracts) => {
-    if (!contracts.length) return;
-    const optgroup = el("optgroup", { label });
-    for (const contract of contracts) {
-      optgroup.append(
-        el("option", { value: contract.id, text: `${contract.id} · ${contract.title}` }),
-      );
-    }
-    dom.contractSelect.append(optgroup);
-  };
-
-  group("Uploaded", uploaded);
-  group("Reference contracts (provided)", reference);
-
-  if (current && state.data.contracts[current]) dom.contractSelect.value = current;
-  else if (uploaded.length) dom.contractSelect.value = uploaded[0].id;
+function renderSamples() {
+  clear(dom.sampleRow);
+  for (const contract of Object.values(state.data.contracts)) {
+    const label = contract.uploaded
+      ? contract.title.slice(0, 22)
+      : `${contract.id} · ${contract.title.split(" ")[0]}`;
+    dom.sampleRow.append(
+      el("button", {
+        type: "button",
+        class: "control chip",
+        text: label,
+        title: contract.title,
+        "aria-pressed": String(contract.id === state.contractId),
+        onClick: () => {
+          state.contractId = contract.id;
+          runAssessment();
+        },
+      }),
+    );
+  }
 }
 
 // --- Rendering ---------------------------------------------------------------
@@ -192,7 +198,7 @@ function renderHistoryList() {
   clear(dom.historyList).append(
     ...renderHistory(items, {
       onSelect: (item) => {
-        dom.contractSelect.value = item.contract_id;
+        state.contractId = item.contract_id;
         dom.queryInput.value = "";
         runAssessment({ category: item.category });
       },
@@ -235,16 +241,51 @@ function reviewSection(result) {
   });
 }
 
+/** "← Back to clause review", shown whenever a clause was opened from the list. */
+function backButton() {
+  if (!state.lastSummary) return null;
+  return el("button", {
+    type: "button",
+    class: "control back-button",
+    text: "← Back to clause review",
+    onClick: () => {
+      state.summary = state.lastSummary;
+      state.result = null;
+      render();
+    },
+  });
+}
+
+function panelFor(tab, result) {
+  switch (tab) {
+    case "evidence":
+      return renderEvidence(result);
+    case "checks":
+      return renderChecks(result) || notice("No checks ran for this result.");
+    case "review":
+      return reviewSection(result);
+    default:
+      return renderVerdict(result, { rewritten: state.rewritten });
+  }
+}
+
+function notice(text) {
+  return el("section", { class: "panel raised" }, [
+    el("p", { class: "notice", text }),
+  ]);
+}
+
 function render() {
   const root = clear(dom.resultRoot);
   renderStorageMode();
   renderHistoryList();
+  renderSamples();
   renderDrawers();
 
   if (state.summary) {
     root.append(
       renderSummary(state.summary, {
-        onSelect: (category) => runAssessment({ category }),
+        onSelect: (category) => runAssessment({ category, fromSummary: true }),
         reviewStateFor: (traceId) => {
           const entries = store.forTrace(traceId);
           return entries.length ? entries[entries.length - 1].action : null;
@@ -261,12 +302,14 @@ function render() {
         el("p", { class: "section-label", text: "Ready" }),
         el("p", {
           class: "notice",
-          text: "Upload a contract, or pick one of the provided ones, and ask a question. The clause category is worked out from what you ask. Every result shows the exact clause, the approved standard it was compared against, and the checks that produced the risk level.",
+          text: "Upload or paste a contract, or pick one of the provided ones, then press Check Contract. The clause category is worked out from your question. Every result shows the exact clause, the approved standard it was compared against, and the checks that produced the risk level.",
         }),
       ]),
     );
     return;
   }
+
+  const back = backButton();
 
   if (result.status === "NEEDS_CLARIFICATION") {
     root.append(
@@ -274,28 +317,35 @@ function render() {
         onPickCategory: (category) => runAssessment({ category }),
       }),
     );
+    if (back) root.prepend(el("div", { class: "verdict-head" }, [back]));
     return;
   }
 
   if (result.status === "CATEGORY_NOT_SUPPORTED") {
+    if (back) root.append(el("div", { class: "verdict-head" }, [back]));
     root.append(renderNotSupported(result), renderEvidence(result), reviewSection(result));
     return;
   }
 
   if (result.status === "NOT_ENOUGH_INFORMATION") {
-    const panels = [renderNotEnoughInformation(result)];
-    if (result.standard) panels.push(renderEvidence(result));
-    panels.push(reviewSection(result));
-    root.append(...panels);
+    if (back) root.append(el("div", { class: "verdict-head" }, [back]));
+    root.append(renderNotEnoughInformation(result));
+    if (result.standard) root.append(renderEvidence(result));
+    root.append(reviewSection(result));
     return;
   }
 
-  const checks = renderChecks(result);
+  if (back) root.append(el("div", { class: "verdict-head" }, [back]));
   root.append(
-    renderVerdict(result, { rewritten: state.rewritten }),
-    renderEvidence(result),
-    ...(checks ? [checks] : []),
-    reviewSection(result),
+    renderTabs(
+      state.tab,
+      { checks: result.checks.length, evidence: result.evidence?.sources?.length || 0 },
+      (tab) => {
+        state.tab = tab;
+        render();
+      },
+    ),
+    panelFor(state.tab, result),
   );
 }
 
@@ -304,19 +354,37 @@ function render() {
 /**
  * Assess one category, or — when the question did not name one — all of them.
  *
- * The category is never chosen for the user by picking a winner out of a tie:
- * the router hands back candidates, and an unqualified question gets every
- * supported category reviewed instead of one guessed.
+ * The category is never chosen by picking a winner out of a tie: the router
+ * hands back candidates, and an unqualified question gets every supported
+ * category reviewed instead of one guessed.
  */
-function runAssessment({ category = null } = {}) {
-  const query = dom.queryInput.value.trim();
-  const contractId = dom.contractSelect.value;
+function runAssessment({ category = null, fromSummary = false } = {}) {
+  const pasted = dom.pasteInput.value.trim();
+  if (pasted && pasted !== state.pastedFrom) {
+    try {
+      const contract = addContract({ name: "Pasted text", text: pasted });
+      state.contractId = contract.id;
+      state.pastedFrom = pasted;
+      reportUpload([contract], []);
+    } catch (error) {
+      reportUpload([], [error.message]);
+      return null;
+    }
+  }
 
+  if (!state.contractId || !state.data.contracts[state.contractId]) {
+    const first = Object.keys(state.data.contracts)[0];
+    state.contractId = first || null;
+  }
+  if (!state.contractId) return null;
+
+  const query = dom.queryInput.value.trim();
   state.rewritten = null;
   state.summary = null;
+  if (!fromSummary) state.lastSummary = null;
 
   const probe = telemetry.observe(
-    assess({ query, contract_id: contractId, category }, state.data),
+    assess({ query, contract_id: state.contractId, category }, state.data),
   );
 
   // A genuine near-tie still asks the user. Anything else with no category —
@@ -325,19 +393,20 @@ function runAssessment({ category = null } = {}) {
   const unresolved = !category && !probe.category && !ambiguous && probe.contract_id;
 
   if (unresolved) {
-    // Nothing in the question pinned a category. Review them all.
     state.summary = IN_SCOPE.map((name) =>
       telemetry.observe(
-        assess({ query, contract_id: contractId, category: name }, state.data),
+        assess({ query, contract_id: state.contractId, category: name }, state.data),
       ),
     );
+    state.lastSummary = state.summary;
     state.result = null;
     render();
     return state.summary;
   }
 
   state.result = probe;
-  if (probe.contract_id) dom.contractSelect.value = probe.contract_id;
+  state.tab = "verdict";
+  if (probe.contract_id) state.contractId = probe.contract_id;
 
   render();
   maybeRephrase(probe);
@@ -363,11 +432,27 @@ function toggleDrawer(button, drawer) {
 
 function wire() {
   dom.reviewButton.addEventListener("click", () => runAssessment());
-  dom.contractSelect.addEventListener("change", () => runAssessment());
   dom.upload.addEventListener("change", (event) => {
-    handleUpload([...event.target.files]);
+    handleFiles([...event.target.files]);
     event.target.value = "";
   });
+
+  for (const type of ["dragenter", "dragover"]) {
+    dom.dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      dom.dropzone.classList.add("is-dragging");
+    });
+  }
+  for (const type of ["dragleave", "drop"]) {
+    dom.dropzone.addEventListener(type, (event) => {
+      event.preventDefault();
+      dom.dropzone.classList.remove("is-dragging");
+    });
+  }
+  dom.dropzone.addEventListener("drop", (event) => {
+    handleFiles([...(event.dataTransfer?.files || [])]);
+  });
+
   dom.historyClear.addEventListener("click", () => {
     store.clear();
     telemetry.log("info", "review", "history cleared");
@@ -428,7 +513,9 @@ async function boot() {
   }
 
   Object.assign(state.data.contracts, readStoredUploads());
-  buildContractOptions();
+  const uploaded = Object.values(state.data.contracts).find((c) => c.uploaded);
+  state.contractId = uploaded ? uploaded.id : Object.keys(state.data.contracts)[0];
+
   wire();
   render();
 

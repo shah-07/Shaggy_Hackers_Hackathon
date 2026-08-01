@@ -2,28 +2,42 @@
 
 :root {
   /* Surface and shadow ---------------------------------------------------- */
-  --surface: #dfe4ea;
-  --surface-sunken: #d7dce3;
-  --shadow-dark: #b7bfc9;
+  --surface: #e8edf3;
+  --surface-raised: #edf1f6;
   --shadow-light: #ffffff;
+  --shadow-dark: #b8c2ce;
 
-  /* Ink. Both pass WCAG AA against --surface (9.1:1 and 4.9:1). */
-  --ink: #2b3440;
-  --ink-muted: #5a6472;
+  /* Brand palette, used for fills, badges, borders and focus. */
+  --brand-blue: #2563eb;
+  --brand-green: #16a34a;
+  --brand-amber: #d97706;
+  --brand-red: #dc2626;
 
-  /* Risk. Never the only signal — always paired with a word and a glyph. */
-  --risk-low: #1b6b3a;
-  --risk-medium: #9a5300;
-  --risk-high: #a32b2b;
-  --risk-nei: #45506b;
+  /* Text. The brand hues above are accent colours: at full saturation they do
+     not clear WCAG AA as body text on --surface, so anything rendered as text
+     uses the darker variant of the same hue. Badges keep the brand colour on a
+     tinted fill, where contrast is measured against that fill. */
+  --ink: #172033;
+  --ink-muted: #4b5a70;
+  --primary: #1d4ed8;
+  --risk-low: #146c34;
+  --risk-medium: #92400e;
+  --risk-high: #b91c1c;
+  --risk-nei: #334155;
 
-  --focus: #1d4ed8;
+  /* Tinted badge fills. */
+  --tint-low: #dcf3e5;
+  --tint-medium: #fbeed9;
+  --tint-high: #fbe0e0;
+  --tint-nei: #e2e8f0;
+  --tint-primary: #dde8fd;
+
+  --focus: #2563eb;
 
   /* Typography is semantic here, not decorative.
      Serif = material quoted verbatim from a document.
      Sans  = anything this system generated.
-     Both stacks start with the intended face and fall back to whatever the
-     machine already has: the app must work with no network (R7), so no
+     Both stacks resolve locally: the app must work with no network, so no
      webfont is ever fetched. */
   --font-quoted: "Source Serif 4", "Source Serif Pro", "Iowan Old Style",
     "Palatino Linotype", Georgia, "Times New Roman", serif;
@@ -36,8 +50,8 @@
   --text-sm: 0.82rem;
   --text-base: 0.94rem;
   --text-lg: 1.1rem;
-  --text-xl: 1.45rem;
-  --text-2xl: 2rem;
+  --text-xl: 1.4rem;
+  --text-2xl: 1.9rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -46,10 +60,12 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
 
-  --radius-panel: 18px;
-  --radius-control: 12px;
+  --radius-panel: 24px;
+  --radius-card: 20px;
+  --radius-control: 18px;
   --radius-pill: 999px;
 
-  --sidebar-width: 272px;
+  --sidebar-width: 320px;
+  --history-width: 288px;
   --transition: 160ms ease;
 }

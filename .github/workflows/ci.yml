@@ -49,7 +49,7 @@ jobs:
             sleep 1
           done
           curl -fsS http://localhost:8000/health | grep -q '"status":"ok"'
-          curl -fsS http://localhost:8000/ | grep -q "Clause Guard"
+          curl -fsS http://localhost:8000/ | grep -q "Contract Reader"
           curl -fsS http://localhost:8000/data/contracts.json | grep -q "C-001"
           curl -fsS http://localhost:8000/metrics | grep -q '"version"'
 

@@ -166,7 +166,7 @@ export function renderSummary(results, { onSelect, reviewStateFor = () => null }
       class: "notice",
       text: "No category was named in the question, so every supported category was reviewed. Open one for its evidence and checks. Human review is required on each of them.",
     }),
-    el("ul", { class: "check-list" }, rows),
+    el("ul", { class: "check-list summary-list" }, rows),
     contract.dataset_note
       ? el("p", { class: "check-detail", text: `Dataset note: ${contract.dataset_note}` })
       : null,

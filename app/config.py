@@ -18,7 +18,7 @@ class Settings(BaseSettings):
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )
 
-    app_name: str = "Clause Guard"
+    app_name: str = "Contract Reader"
     app_version: str = "1.0.0"
     host: str = "0.0.0.0"
     port: int = 8000

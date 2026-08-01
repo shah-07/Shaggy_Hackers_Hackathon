@@ -1,17 +1,17 @@
-/* Neumorphic surface primitives.
-   Everything sits on one continuous surface; depth is the only separator. */
+/* Soft neumorphic primitives.
+   One continuous surface; depth is the only separator. */
 
 .raised {
-  box-shadow: 7px 7px 14px var(--shadow-dark), -7px -7px 14px var(--shadow-light);
+  box-shadow: 8px 8px 18px var(--shadow-dark), -8px -8px 18px var(--shadow-light);
 }
 
 .inset {
-  box-shadow: inset 5px 5px 10px var(--shadow-dark),
-    inset -5px -5px 10px var(--shadow-light);
+  box-shadow: inset 5px 5px 11px var(--shadow-dark),
+    inset -5px -5px 11px var(--shadow-light);
 }
 
 .flat {
-  box-shadow: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
+  box-shadow: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
 }
 
 /* Controls: raised at rest, pressed in on activation or selection.
@@ -24,25 +24,26 @@
   border-radius: var(--radius-control);
   padding: var(--space-3) var(--space-4);
   cursor: pointer;
-  transition: box-shadow var(--transition), transform var(--transition);
-  box-shadow: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
+  transition: box-shadow var(--transition), color var(--transition);
+  box-shadow: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
 }
 
 .control:hover:not(:disabled) {
-  box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+  box-shadow: 6px 6px 13px var(--shadow-dark), -6px -6px 13px var(--shadow-light);
 }
 
 .control:active:not(:disabled),
-.control[aria-pressed="true"] {
-  box-shadow: inset 4px 4px 8px var(--shadow-dark),
-    inset -4px -4px 8px var(--shadow-light);
+.control[aria-pressed="true"],
+.control[aria-selected="true"] {
+  box-shadow: inset 4px 4px 9px var(--shadow-dark),
+    inset -4px -4px 9px var(--shadow-light);
 }
 
 .control:disabled {
   color: var(--ink-muted);
   cursor: not-allowed;
   opacity: 0.7;
-  box-shadow: 1px 1px 3px var(--shadow-dark), -1px -1px 3px var(--shadow-light);
+  box-shadow: 2px 2px 4px var(--shadow-dark), -2px -2px 4px var(--shadow-light);
 }
 
 /* Focus must stay visible on a low-contrast surface. */

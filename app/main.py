@@ -1,4 +1,4 @@
-"""Clause Guard — FastAPI host.
+"""Contract Reader — FastAPI host.
 
 The backend does three small jobs: serve the static app, persist review
 actions, and (optionally, off by default) proxy a rephrasing call. It never

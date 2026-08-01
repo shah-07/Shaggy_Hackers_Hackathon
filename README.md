@@ -1,4 +1,4 @@
-# Clause Guard
+# Contract Reader
 
 **A contract review assistant that shows its work.**
 

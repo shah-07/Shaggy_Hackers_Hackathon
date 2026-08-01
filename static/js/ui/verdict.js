@@ -117,7 +117,7 @@ export function renderChecks(result) {
           text: OUTCOME_GLYPH[row.outcome] || "·",
         }),
         el("span", { class: "check-id", text: row.id }),
-        el("span", { text: row.label }),
+        el("span", { class: "check-title", text: row.label }),
         el("span", {
           class: `check-outcome outcome-${row.outcome}`,
           text: row.outcome.replace(/_/g, " "),
