@@ -450,6 +450,7 @@
           "kind": "shortfall",
           "fact": "duration_years",
           "required": 3,
+          "required_label": "three years",
           "unit": "years",
           "expected": "at least three years after the agreement ends",
           "missing_outcome": "NOT_ADDRESSED"

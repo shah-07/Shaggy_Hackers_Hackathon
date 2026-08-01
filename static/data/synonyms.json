@@ -23,7 +23,7 @@
     { "check_id": "CONF.C1", "category": "Confidentiality", "phrases": ["mutual", "one way", "one-way", "both parties bound", "is it reciprocal"] },
     { "check_id": "CONF.C3", "category": "Confidentiality", "phrases": ["exclusions", "carve outs", "public information", "already known"] },
     { "check_id": "CONF.C4", "category": "Confidentiality", "phrases": ["trade secret", "trade secrets"] },
-    { "check_id": "PAY.C1", "category": "Payment", "phrases": ["when do we pay", "payment window", "net terms", "payment terms", "how many days to pay", "how long do we have to pay"] },
+    { "check_id": "PAY.C1", "category": "Payment", "phrases": ["when do we pay", "payment window", "net terms", "payment terms", "how many days", "days to pay", "have to pay", "pay an invoice", "pay each invoice", "how long do we have to pay", "due date"] },
     { "check_id": "PAY.C2", "category": "Payment", "phrases": ["prepayment", "upfront payment", "pay in advance", "before work begins", "advance payment"] },
     { "check_id": "PAY.C3", "category": "Payment", "phrases": ["disputed invoice", "hold payment", "withhold payment", "dispute right"] },
     { "check_id": "PAY.C4", "category": "Payment", "phrases": ["late fee", "late payment interest", "penalty for paying late", "interest on late payment"] }

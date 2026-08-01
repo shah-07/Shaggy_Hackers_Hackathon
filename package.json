@@ -1,0 +1,11 @@
+{
+  "name": "clause-guard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contract review assistant — deterministic clause risk engine",
+  "type": "module",
+  "scripts": {
+    "engine": "node tools/run_engine.js",
+    "benchmark": "node tools/benchmark.js"
+  }
+}
