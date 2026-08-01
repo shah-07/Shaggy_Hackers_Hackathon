@@ -174,6 +174,18 @@ async def rephrase_reason(request: RephraseRequest) -> dict:
     return result
 
 
+@app.delete("/api/session/{trace_id}")
+def delete_session_action(trace_id: str) -> dict:
+    """Remove every review action recorded for one assessment."""
+    return {"deleted": db.delete(trace_id), "trace_id": trace_id}
+
+
+@app.delete("/api/session")
+def clear_session_actions() -> dict:
+    """Clear the review history."""
+    return {"deleted": db.clear()}
+
+
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")

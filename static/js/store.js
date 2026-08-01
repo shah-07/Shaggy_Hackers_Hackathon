@@ -100,12 +100,67 @@ export class SessionStore {
     return record;
   }
 
+  /** Remove every action recorded for one assessment. */
+  async remove(traceId) {
+    this.entries = this.entries.filter((e) => e.trace_id !== traceId);
+    writeLocal(this.entries);
+    this.emit();
+
+    try {
+      const response = await fetch(`${this.endpoint}/${encodeURIComponent(traceId)}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      this.setMode("server");
+    } catch {
+      // Removed locally; the server copy goes on the next reconnect.
+      this.deleted = this.deleted || new Set();
+      this.deleted.add(traceId);
+      this.setMode("local");
+    }
+    this.emit();
+  }
+
+  /** Clear the whole history. */
+  async clear() {
+    const traceIds = [...new Set(this.entries.map((e) => e.trace_id))];
+    this.entries = [];
+    writeLocal(this.entries);
+    this.emit();
+
+    try {
+      const response = await fetch(this.endpoint, { method: "DELETE" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      this.setMode("server");
+    } catch {
+      this.deleted = this.deleted || new Set();
+      for (const id of traceIds) this.deleted.add(id);
+      this.setMode("local");
+    }
+    this.emit();
+  }
+
   /** Pull server history and merge it with anything queued locally. */
   async sync() {
     try {
       const response = await fetch(this.endpoint);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const remote = await response.json();
+      let remote = await response.json();
+
+      // Deletions made while the backend was away are replayed, not undone.
+      if (this.deleted?.size) {
+        for (const traceId of [...this.deleted]) {
+          try {
+            await fetch(`${this.endpoint}/${encodeURIComponent(traceId)}`, {
+              method: "DELETE",
+            });
+            this.deleted.delete(traceId);
+          } catch {
+            break;
+          }
+        }
+        remote = remote.filter((e) => !this.deleted.has(e.trace_id));
+      }
 
       const seen = new Set(remote.map(keyOf));
       const queued = this.entries.filter((e) => e.pending && !seen.has(keyOf(e)));

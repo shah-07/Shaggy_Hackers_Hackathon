@@ -132,6 +132,18 @@ class Database:
         with self.connect() as conn:
             return [dict(row) for row in conn.execute(query, params)]
 
+    def delete(self, trace_id: str) -> int:
+        """Remove every action for one assessment. Returns rows removed."""
+        with self.connect() as conn:
+            cursor = conn.execute(
+                "DELETE FROM review_actions WHERE trace_id = ?", (trace_id,)
+            )
+            return cursor.rowcount
+
+    def clear(self) -> int:
+        with self.connect() as conn:
+            return conn.execute("DELETE FROM review_actions").rowcount
+
     def count(self) -> int:
         with self.connect() as conn:
             return conn.execute("SELECT COUNT(*) AS n FROM review_actions").fetchone()["n"]

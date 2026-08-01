@@ -81,7 +81,8 @@ function approxMultiple(ratio) {
 function withUnit(value, unit) {
   if (!unit) return String(value);
   const singular = value === 1 && unit.endsWith("s") ? unit.slice(0, -1) : unit;
-  return `${value} ${singular}`;
+  // "3% per month", not "3 % per month".
+  return unit.startsWith("%") ? `${value}${singular}` : `${value} ${singular}`;
 }
 
 function readableValue(value, unit) {

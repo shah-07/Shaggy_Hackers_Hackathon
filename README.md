@@ -50,11 +50,14 @@ the benchmark, not the app.
 
 | Do this | Because |
 |---|---|
-| C-001 · Payment | The core loop: MEDIUM, with the differing phrase underlined on both sides |
+| **Upload a contract** (.txt, .md or .json) | Clauses are split on their headings and categorised in the browser, then reviewed like any other |
+| Ask nothing, just click **Review** | Every supported category is reviewed and listed — no category is picked for you |
+| Pick C-001, ask *"when do we have to pay?"* | The core loop: MEDIUM, with the differing phrase underlined on both sides |
 | Ask *"What is the breach notification time in the CloudMinds addendum?"* | Routes to C-003, Data Protection, and leads with check DP.C4 — no dropdown touched |
 | Ask *"How much notice to end the Freelance Development Agreement?"* | C-007 has no termination clause. Not Enough Information, and not one number in the response |
 | C-001 · Automatic Renewal | Out of scope: shows the clause and the standard, refuses to score them |
 | Stop the backend, then review something | Keeps working; the action queues locally and the interface says so |
+| **×** on a history row, or **Clear** | Removes that review, or the whole history, from SQLite and localStorage |
 
 ## Architecture
 
@@ -67,7 +70,8 @@ Browser (static ES modules, no build step)
                                           Verdict UI ───┴─── Human review
                                                               │
 FastAPI + SQLite ←────────── POST /api/session ←──────────────┘
-  /health  /metrics  /api/session  /api/rephrase       (localStorage if down)
+  /health  /metrics  /api/session (GET POST DELETE)     (localStorage if down)
+  /api/rephrase
 ```
 
 Diagrams, the sequence of a single query, and the reasoning behind each choice
@@ -94,9 +98,10 @@ was not built to judge would be worse than declining.
 
 ## How a decision is made
 
-1. **Route.** Contract by ID, then by fuzzy party name, then by the dropdown.
-   Category by weighted term overlap with a synonym dictionary and Levenshtein
-   ≤ 2 typo tolerance. Sub-aspect phrases map onto a single check, so *"does it
+1. **Route.** Contract by ID, then by fuzzy party name, then by whichever is
+   loaded. **The category is never selected by hand** — it is inferred from the
+   question by weighted term overlap with a synonym dictionary and Levenshtein
+   ≤ 2 typo tolerance. Ask nothing and every supported category is reviewed. Sub-aspect phrases map onto a single check, so *"does it
    require encryption of stored data"* targets `DP.C3` rather than the whole
    clause. **Two close candidates produce buttons, not a guess.**
 2. **Retrieve.** BM25 (`k1=1.5`, `b=0.75`) over the contract's clauses, with
@@ -222,7 +227,10 @@ backend is unreachable the action stays queued and the interface says
 queue on reconnect; the store is idempotent, so nothing duplicates.
 
 The audit trail is append-only — changing a decision adds a row, it never
-overwrites one.
+overwrites one. A reviewer can still remove a review outright (**×** on a
+history row, or **Clear**), which deletes it from both SQLite and localStorage;
+a deletion made while the backend is down replays on reconnect rather than
+being undone by the next sync.
 
 ## The optional language layer
 
@@ -255,6 +263,7 @@ with no `.env` file at all.
 ├── static/
 │   ├── js/engine/              router · retriever · extractor · rules · pipeline
 │   ├── js/ui/                  verdict · evidence · review · metrics · log drawer
+│   ├── js/upload.js            clause segmentation + deterministic categorising
 │   ├── js/llm.js               optional, guarded, off by default
 │   └── data/                   contracts · standards · rules · synonyms
 ├── app/                        FastAPI · SQLite · config · rephrase proxy
@@ -266,7 +275,7 @@ with no `.env` file at all.
 ## What this does not do
 
 - Give an opinion, or make the final decision — a human does that
-- OCR or PDF parsing; the dataset is pre-structured
+- OCR or PDF parsing — uploads must be text, Markdown or JSON
 - Score clause categories outside the four listed above
 - Guarantee that a language model never hallucinates — it removes the model
   from the decision instead, which is a stronger guarantee than trying

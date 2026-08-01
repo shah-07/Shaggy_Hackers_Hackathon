@@ -80,7 +80,7 @@ export function renderReview(
   ]);
 }
 
-export function renderHistory(items, { onSelect }) {
+export function renderHistory(items, { onSelect, onDelete }) {
   if (!items.length) {
     return [el("li", { class: "history-empty", text: "No reviews yet." })];
   }
@@ -88,7 +88,7 @@ export function renderHistory(items, { onSelect }) {
   const glyph = { LOW: "✓", MEDIUM: "▲", HIGH: "✖", NOT_ENOUGH_INFORMATION: "?" };
 
   return items.map((item) =>
-    el("li", [
+    el("li", { class: "history-row" }, [
       el("button", { type: "button", class: "control", onClick: () => onSelect(item) }, [
         el("span", { text: item.contract_id }),
         el("span", { class: "check-detail", text: item.category }),
@@ -97,6 +97,72 @@ export function renderHistory(items, { onSelect }) {
           el("span", { text: (item.risk_level || "n/a").slice(0, 4) }),
         ]),
       ]),
+      el("button", {
+        type: "button",
+        class: "control history-delete",
+        title: `Remove the review of ${item.contract_id} · ${item.category}`,
+        "aria-label": `Remove the review of ${item.contract_id} ${item.category}`,
+        text: "×",
+        onClick: () => onDelete(item),
+      }),
     ]),
   );
+}
+
+/**
+ * When the question did not name a category, every supported one is reviewed
+ * and the results are offered as a list rather than picked between silently.
+ */
+export function renderSummary(results, { onSelect }) {
+  const glyph = { LOW: "✓", MEDIUM: "▲", HIGH: "✖", NOT_ENOUGH_INFORMATION: "?" };
+  const contract = results[0];
+
+  const rows = results.map((result) => {
+    const level = result.risk_level || "NOT_ENOUGH_INFORMATION";
+    return el("li", [
+      el(
+        "button",
+        {
+          type: "button",
+          class: "control summary-row",
+          onClick: () => onSelect(result.category),
+        },
+        [
+          el("span", {
+            class: `check-outcome risk-${level}`,
+            "aria-hidden": "true",
+            text: glyph[level] || "–",
+          }),
+          el("span", { class: "summary-category", text: result.category }),
+          el("span", {
+            class: `check-outcome risk-${level}`,
+            text: level.replace(/_/g, " "),
+          }),
+          el("span", {
+            class: "check-detail summary-reason",
+            text:
+              result.status === "ASSESSED"
+                ? result.reason
+                : result.message || "",
+          }),
+        ],
+      ),
+    ]);
+  });
+
+  return el("section", { class: "panel raised", "aria-label": "Clause review" }, [
+    el("p", { class: "section-label", text: "Clause review" }),
+    el("div", { class: "verdict-head" }, [
+      el("span", { class: "contract-id", text: contract.contract_id }),
+      el("h2", { text: contract.contract_title || "" }),
+    ]),
+    el("p", {
+      class: "notice",
+      text: "No category was named in the question, so every supported category was reviewed. Open one for its evidence and checks.",
+    }),
+    el("ul", { class: "check-list" }, rows),
+    contract.dataset_note
+      ? el("p", { class: "check-detail", text: `Dataset note: ${contract.dataset_note}` })
+      : null,
+  ]);
 }
