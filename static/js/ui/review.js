@@ -24,7 +24,10 @@ function stateLine(entries) {
   });
 }
 
-export function renderReview(result, { entries = [], onAction, storageMode }) {
+export function renderReview(
+  result,
+  { entries = [], onAction, storageMode, comment = "", onCommentInput = () => {} },
+) {
   const trail = el(
     "ul",
     { class: "audit-trail" },
@@ -45,7 +48,9 @@ export function renderReview(result, { entries = [], onAction, storageMode }) {
     id: "review-comment",
     class: "control",
     placeholder: "Comment (optional)",
+    value: comment,
     style: "flex: 1 1 220px; cursor: text; text-align: left",
+    onInput: (event) => onCommentInput(event.target.value),
   });
 
   const buttons = ACTIONS.map(({ action, label }) =>
@@ -55,7 +60,7 @@ export function renderReview(result, { entries = [], onAction, storageMode }) {
       text: label,
       onClick: () => {
         onAction(action, commentBox.value.trim());
-        commentBox.value = "";
+        onCommentInput("");
       },
     }),
   );

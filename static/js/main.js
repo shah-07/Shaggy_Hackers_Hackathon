@@ -35,6 +35,7 @@ const state = {
   data: null,
   category: "Payment",
   result: null,
+  comment: "",
 };
 
 const store = new SessionStore();
@@ -109,6 +110,10 @@ function reviewSection(result) {
   return renderReview(result, {
     entries: store.forTrace(result.trace_id),
     storageMode: store.mode,
+    comment: state.comment,
+    onCommentInput: (value) => {
+      state.comment = value;
+    },
     onAction: async (action, comment) => {
       await store.record({
         trace_id: result.trace_id,
@@ -121,6 +126,7 @@ function reviewSection(result) {
         comment,
         reason: result.reason,
       });
+      state.comment = "";
       render();
     },
   });
@@ -212,10 +218,9 @@ function wire() {
       runAssessment();
     }
   });
-  store.onChange(() => {
-    renderStorageMode();
-    renderHistoryList();
-  });
+  // A background reconnect changes what the audit trail should say, so the
+  // whole result panel is redrawn rather than just the pill.
+  store.onChange(render);
 }
 
 async function boot() {
@@ -235,7 +240,13 @@ async function boot() {
   buildCategoryButtons();
   wire();
   render();
+
   store.sync();
+  // If the backend was down, keep trying. When it comes back the queued
+  // actions replay and the history reconciles without a page reload.
+  setInterval(() => {
+    if (store.mode !== "server") store.sync();
+  }, 5000);
 
   // Exposed for the demo script and for manual poking in the console.
   window.clauseGuard = { assess: (input) => assess(input, state.data), state, store };
