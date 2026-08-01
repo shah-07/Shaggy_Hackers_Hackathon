@@ -22,12 +22,28 @@ UI_SOURCES = sorted(
 # R6 — words the interface must never use.
 BANNED = ["legal advice", "compliant", "lawful", "we recommend"]
 
+# The rewrite guard has to name the words it rejects. That denylist is the one
+# place the strings may appear, and the test below proves it stays complete.
+DENYLIST_DECLARATION = re.compile(r"^const ADVISORY = .*$", re.M)
+
 
 @pytest.mark.parametrize("path", UI_SOURCES, ids=lambda p: str(p.name))
 def test_banned_vocabulary(path):
-    text = path.read_text(encoding="utf-8").lower()
+    text = DENYLIST_DECLARATION.sub("", path.read_text(encoding="utf-8")).lower()
     for phrase in BANNED:
         assert phrase not in text, f"{path.name} uses the banned phrase {phrase!r}"
+
+
+def test_the_rewrite_guard_rejects_every_banned_word():
+    """The exemption above is only safe while the denylist actually covers them."""
+    denylist = DENYLIST_DECLARATION.search(
+        (STATIC / "js" / "llm.js").read_text(encoding="utf-8")
+    )
+    assert denylist, "the advisory denylist has been renamed or removed"
+
+    line = denylist.group(0).lower()
+    for word in ("recommend", "legal", "lawful", "compliant", "advise", "should"):
+        assert word in line, f"the rewrite guard no longer rejects {word!r}"
 
 
 def test_disclaimer_is_permanent():

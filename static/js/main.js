@@ -7,6 +7,7 @@
  */
 
 import { assess } from "./engine/pipeline.js";
+import { RephraseClient } from "./llm.js";
 import { SessionStore } from "./store.js";
 import { Telemetry } from "./telemetry.js";
 import { clear, el } from "./ui/dom.js";
@@ -36,6 +37,7 @@ const dom = {
   logDrawer: document.getElementById("log-drawer"),
   toggleMetrics: document.getElementById("toggle-metrics"),
   toggleLogs: document.getElementById("toggle-logs"),
+  toggleRephrase: document.getElementById("toggle-rephrase"),
 };
 
 const state = {
@@ -43,10 +45,13 @@ const state = {
   category: "Payment",
   result: null,
   comment: "",
+  rephrase: false,
+  rewritten: null,
 };
 
 const telemetry = new Telemetry();
 const store = new SessionStore();
+const rephraser = new RephraseClient({ telemetry });
 
 async function loadData() {
   const names = ["contracts", "standards", "rules", "synonyms"];
@@ -208,7 +213,7 @@ function render() {
 
   const checks = renderChecks(result);
   root.append(
-    renderVerdict(result),
+    renderVerdict(result, { rewritten: state.rewritten }),
     renderEvidence(result),
     ...(checks ? [checks] : []),
     reviewSection(result),
@@ -235,8 +240,22 @@ function runAssessment() {
     buildCategoryButtons();
   }
 
+  // The risk level is already final. A rewrite, if any, only changes wording.
+  state.rewritten = null;
   render();
+  maybeRephrase(state.result);
+
   return state.result;
+}
+
+async function maybeRephrase(result) {
+  if (!state.rephrase || !rephraser.available || result.status !== "ASSESSED") return;
+
+  const text = await rephraser.rephrase(result);
+  if (state.result !== result) return; // A newer assessment landed first.
+
+  state.rewritten = text;
+  render();
 }
 
 function toggleDrawer(button, drawer) {
@@ -254,6 +273,13 @@ function wire() {
   dom.toggleLogs.addEventListener("click", () =>
     toggleDrawer(dom.toggleLogs, dom.logDrawer),
   );
+  dom.toggleRephrase.addEventListener("click", () => {
+    state.rephrase = !state.rephrase;
+    dom.toggleRephrase.setAttribute("aria-pressed", String(state.rephrase));
+    state.rewritten = null;
+    render();
+    if (state.result) maybeRephrase(state.result);
+  });
   dom.contractSelect.addEventListener("change", runAssessment);
   dom.queryInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -297,6 +323,16 @@ async function boot() {
   buildCategoryButtons();
   wire();
   render();
+
+  // The app is fully usable without this; the toggle stays greyed out with the
+  // reason when the layer is not configured.
+  rephraser.probe().then((available) => {
+    dom.toggleRephrase.disabled = !available;
+    dom.toggleRephrase.title = available
+      ? "Rewrite the reason in plain English. The risk level stays as computed."
+      : `Plain-language rewrite unavailable — ${rephraser.reason}`;
+    telemetry.log("info", "llm", available ? "layer available" : `layer off — ${rephraser.reason}`);
+  });
 
   store.sync();
   // If the backend was down, keep trying. When it comes back the queued

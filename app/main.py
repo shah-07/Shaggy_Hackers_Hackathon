@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 
 from app.config import STATIC_DIR, settings
 from app.db import Database
+from app.rephrase import rephrase
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 log = logging.getLogger("clause_guard")
@@ -138,6 +139,39 @@ def list_session_actions(
     limit: int = Query(default=200, ge=1, le=1000),
 ) -> list[dict]:
     return db.history(limit=limit, trace_id=trace_id)
+
+
+class RephraseRequest(BaseModel):
+    """Only the computed narrative travels. The contract never does."""
+
+    reason: str = Field(default="", max_length=4000)
+    checks: list[dict] = Field(default_factory=list, max_length=20)
+    standard_id: str | None = Field(default=None, max_length=32)
+
+
+@app.options("/api/rephrase")
+def rephrase_status() -> dict:
+    """Whether the language layer is usable, and why not when it is not."""
+    if settings.llm_active:
+        return {"enabled": True, "model": settings.llm_model, "reason": None}
+
+    reason = (
+        "switched off in configuration"
+        if not settings.llm_enabled
+        else "no API key configured"
+    )
+    return {"enabled": False, "model": None, "reason": reason}
+
+
+@app.post("/api/rephrase")
+async def rephrase_reason(request: RephraseRequest) -> dict:
+    """Rewrite a computed reason. Falls back to the original on any problem."""
+    result = await rephrase(request.model_dump())
+    if not result["rewritten"]:
+        REQUEST_COUNTS["llm_rejections"] += 1
+    else:
+        REQUEST_COUNTS["llm_rewrites"] += 1
+    return result
 
 
 @app.get("/")
